@@ -3,6 +3,7 @@ from controllers.ProductoCtrl import ProductoCtrl
 from views.components.layout import Layout
 
 def dashboard(page: ft.Page):
+    page.session.store.set("carrito", [])
     productos = ProductoCtrl().get_productos()
     
     return ft.View(
@@ -14,16 +15,26 @@ def dashboard(page: ft.Page):
                         [
                             ft.Container(height=75),
                             Layout(
-                                "Categoría 1",
-                                [p for p in productos], # type: ignore
+                                "Burritos",
+                                [p for p in productos if p["categoria"] == "Burritos"], # type: ignore
                                 "row"
                             ),
                             Layout(
-                                "Categoría 2",
-                                [p for p in productos], # type: ignore
+                                "Hamburguesas",
+                                [p for p in productos if p["categoria"] == "Hamburguesas"], # type: ignore
+                                "row"
+                            ),
+                            Layout(
+                                "Snacks",
+                                [p for p in productos if p["categoria"] == "Snacks"], # type: ignore
                                 "grid"
                             ),
-                            ft.Container(height=75)
+                            Layout(
+                                "Bebidas",
+                                [p for p in productos if p["categoria"] == "Bebidas"], # type: ignore
+                                "grid"
+                            ),
+                            ft.Container(height=50)
                         ],
                         width=275,
                         scroll=ft.ScrollMode.AUTO

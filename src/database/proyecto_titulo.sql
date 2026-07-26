@@ -19,17 +19,29 @@
 CREATE DATABASE IF NOT EXISTS `proyecto_titulo` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci */;
 USE `proyecto_titulo`;
 
+-- Volcando estructura para tabla proyecto_titulo.pedidos
+CREATE TABLE IF NOT EXISTS `pedidos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id_usuario` int(11) NOT NULL,
+  `fecha` datetime NOT NULL,
+  `pedido` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `estado` enum('En espera','Preparando','Terminado','Entregado') NOT NULL DEFAULT 'En espera',
+  PRIMARY KEY (`id`),
+  KEY `FK__usuarios` (`id_usuario`),
+  CONSTRAINT `FK__usuarios` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- La exportación de datos fue deseleccionada.
+
 -- Volcando estructura para tabla proyecto_titulo.productos
 CREATE TABLE IF NOT EXISTS `productos` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(100) NOT NULL,
   `imagen` varchar(50) NOT NULL,
   `precio` decimal(5,2) NOT NULL,
-  `categoria` enum('Categoria') DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `nombre` (`nombre`),
-  UNIQUE KEY `imagen` (`imagen`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+  `categoria` enum('Burritos','Hamburguesas','Boneless','Snacks','Bebidas') DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
 -- La exportación de datos fue deseleccionada.
 

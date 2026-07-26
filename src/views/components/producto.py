@@ -7,9 +7,15 @@ class Producto(ft.Card):
                 ft.Column(
                     [
                         ft.Image(imagen, width=150, border_radius=ft.BorderRadius.all(10)),
-                        ft.Text(nombre, size=15, weight=ft.FontWeight.W_600)
+                        ft.Row(
+                            [
+                                ft.Text(nombre, size=15, weight=ft.FontWeight.W_600),
+                                ft.IconButton(ft.Icons.ADD_SHOPPING_CART, ft.Colors.WHITE, bgcolor="#a7201f")
+                            ]
+                        )
                     ]
                 ),
                 padding=10
-            )
+            ),
+            width=150
         )
