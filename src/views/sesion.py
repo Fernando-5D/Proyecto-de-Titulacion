@@ -24,6 +24,15 @@ def sesion(page: ft.Page):
         visible=False
     )
     
+    btn_entrar = ft.FilledButton(
+        ft.Text("Entrar", size=16, weight=ft.FontWeight.W_600, color=ft.Colors.WHITE),
+        bgcolor="#a7201f",
+        width=300,
+        style=ft.ButtonStyle(padding=15, shape=ft.RoundedRectangleBorder(radius=10)),
+        margin=ft.Margin(top=30),
+        on_click=lambda _: entrarClick()
+    )
+    
     def entrarClick():
         alert_email.visible = alert_passw.visible = False
         
@@ -48,6 +57,10 @@ def sesion(page: ft.Page):
                     alert_email.controls[1].value = alert_passw.controls[1].value = mensaje # type: ignore
                     alert_email.visible = alert_passw.visible = True
             else:
+                btn_entrar.content = ft.ProgressRing(color=ft.Colors.WHITE, width=24, height=24, padding=2)
+                btn_entrar.bgcolor = "#a75353"
+                page.update()
+                
                 page.session.store.set("user", email.value)
                 page.go("/dashboard")
             
@@ -61,14 +74,7 @@ def sesion(page: ft.Page):
             alert_email,
             passw,
             alert_passw,
-            ft.FilledButton(
-                ft.Text("Entrar", size=16, weight=ft.FontWeight.W_600, color=ft.Colors.WHITE),
-                bgcolor="#a7201f",
-                width=300,
-                style=ft.ButtonStyle(padding=15, shape=ft.RoundedRectangleBorder(radius=10)),
-                margin=ft.Margin(top=30),
-                on_click=lambda _: entrarClick()
-            ),
+            btn_entrar,
             ft.TextButton(
                 ft.Text("Crear una cuenta", size=16, weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE),
                 width=300,
