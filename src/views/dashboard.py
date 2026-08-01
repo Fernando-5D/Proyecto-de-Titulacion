@@ -25,17 +25,38 @@ def dashboard(page: ft.Page):
         shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(15, 15, 0, 0))
     )
     
+    btn_continuar = ft.FilledButton(
+        ft.Text("Continuar", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
+        bgcolor="#a7201f",
+        width=300,
+        style=ft.ButtonStyle(
+            padding=15,
+            shape=ft.RoundedRectangleBorder(radius=10)
+        ),
+        align=ft.Alignment.BOTTOM_CENTER,
+        expand=True
+    )
+    
+    carrito = page.session.store.get("carrito") or []
+    def carrito_update():
+        if len(carrito) < 1:
+            btn_continuar.disabled = True
+            btn_continuar.bgcolor = "#cf7878"
+        else:
+            btn_continuar.disabled = False
+            btn_continuar.bgcolor = "#a7201f"
+    
     page.overlay.append(sheet_agregado)
     def agregar_al_carrito(id):
-        carrito = page.session.store.get("carrito")
-        carrito.append(id) # type: ignore
+        carrito.append(id)
         page.session.store.set("carrito", carrito)
+        carrito_update()
         
         sheet_agregado.open = True
         page.update()
     
-    page.session.store.set("carrito", [])
     productos = ProductoCtrl().get_productos()
+    carrito_update()
     
     return ft.View(
         route="/dashboard",
@@ -44,7 +65,7 @@ def dashboard(page: ft.Page):
                 [
                     ft.Column(
                         [
-                            ft.Container(height=50),
+                            ft.Container(height=40),
                             Layout(
                                 "Burritos",
                                 [p for p in productos if p["categoria"] == "Burritos"], # type: ignore
@@ -79,28 +100,27 @@ def dashboard(page: ft.Page):
                             ft.AppBar(
                                 title=ft.Text("Cafetería", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
                                 actions=[
-                                    ft.IconButton(
-                                        ft.Icons.PERSON,
-                                        ft.Colors.WHITE,
-                                        25,
-                                        margin=ft.Margin(right=10),
-                                        on_click=lambda _: page.go("/perfil")
+                                    ft.PopupMenuButton(
+                                        icon=ft.Icon(ft.Icons.MENU, color=ft.Colors.WHITE),
+                                        tooltip="Menu",
+                                        items=[
+                                            ft.PopupMenuItem(
+                                                "Ver mis pedidos",
+                                                ft.Image(
+                                                    "assets/icons/orders.svg",
+                                                    color=ft.Colors.ON_SURFACE,
+                                                    width=20
+                                                )
+                                            ),
+                                            ft.PopupMenuItem("Perfil", ft.Icons.PERSON, on_click=lambda _: page.go("/perfil")),
+                                        ],
+                                        margin=ft.Margin(right=10)
                                     )
                                 ],
                                 bgcolor="#a7201f",
                                 shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(10, 10, 10, 10))
                             ),
-                            ft.TextButton(
-                                ft.Text("Continuar", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
-                                width=300,
-                                style=ft.ButtonStyle(
-                                    bgcolor="#a7201f",
-                                    padding=15,
-                                    shape=ft.RoundedRectangleBorder(radius=10)
-                                ),
-                                align=ft.Alignment.BOTTOM_CENTER,
-                                expand=True
-                            )
+                            btn_continuar
                         ],
                         expand=True
                     )

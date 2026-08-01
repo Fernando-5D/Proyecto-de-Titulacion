@@ -58,10 +58,11 @@ def sesion(page: ft.Page):
                     alert_email.visible = alert_passw.visible = True
             else:
                 btn_entrar.content = ft.ProgressRing(color=ft.Colors.WHITE, width=24, height=24, padding=2)
-                btn_entrar.bgcolor = "#a75353"
+                btn_entrar.bgcolor = "#cf7878"
                 page.update()
                 
                 page.session.store.set("user", email.value)
+                page.session.store.set("carrito", [])
                 page.go("/dashboard")
             
         page.update()

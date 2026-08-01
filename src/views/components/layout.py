@@ -31,4 +31,4 @@ class Layout(ft.Column):
             ]
         )
         
-        self.margin = ft.Margin(top=25)
+        self.margin = ft.Margin(top=20)
