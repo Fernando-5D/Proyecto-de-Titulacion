@@ -5,5 +5,5 @@ class ProductoCtrl:
     def __init__(self):
         self.model = ProductoModel(Database())
     
-    def get_productos(self):
-        return self.model.get()
+    def get_productos(self, ids: list[int] | None = None):
+        return self.model.get(ids)

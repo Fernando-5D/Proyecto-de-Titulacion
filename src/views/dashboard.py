@@ -37,7 +37,7 @@ def dashboard(page: ft.Page):
         expand=True
     )
     
-    carrito = page.session.store.get("carrito") or []
+    carrito = page.session.store.get("carrito") or {}
     def carrito_update():
         if len(carrito) < 1:
             btn_continuar.disabled = True
@@ -47,8 +47,8 @@ def dashboard(page: ft.Page):
             btn_continuar.bgcolor = "#a7201f"
     
     page.overlay.append(sheet_agregado)
-    def agregar_al_carrito(id):
-        carrito.append(id)
+    def agregar_al_carrito(id: int):
+        carrito[id] = carrito.get(id, 0) + 1
         page.session.store.set("carrito", carrito)
         carrito_update()
         

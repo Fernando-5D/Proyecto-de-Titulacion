@@ -5,11 +5,17 @@ class ProductoModel:
     def __init__(self, db: Database):
         self.db = db
     
-    def get(self):
+    def get(self, ids: list[int] | None = None):
         try:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True) # type: ignore
-            cursor.execute("SELECT * FROM productos")
+            
+            query = "SELECT * FROM productos"
+            if ids: 
+                query += f" WHERE id IN ({', '.join(['%s'] * len(ids))})"
+                cursor.execute(query, tuple(ids))
+            else: cursor.execute(query)
+            
             return cursor.fetchall() # type: ignore
         
         except mysql.connector.Error as err:

@@ -62,7 +62,7 @@ def sesion(page: ft.Page):
                 page.update()
                 
                 page.session.store.set("user", email.value)
-                page.session.store.set("carrito", [])
+                page.session.store.set("carrito", {})
                 page.go("/dashboard")
             
         page.update()
