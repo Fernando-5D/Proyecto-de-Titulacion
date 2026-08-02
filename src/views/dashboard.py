@@ -34,7 +34,8 @@ def dashboard(page: ft.Page):
             shape=ft.RoundedRectangleBorder(radius=10)
         ),
         align=ft.Alignment.BOTTOM_CENTER,
-        expand=True
+        expand=True,
+        on_click=lambda _: page.go("/confirmar_pedido")
     )
     
     carrito = page.session.store.get("carrito") or {}
