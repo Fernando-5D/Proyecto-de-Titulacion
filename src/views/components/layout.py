@@ -9,7 +9,7 @@ class Layout(ft.Column):
                 ft.Text(nombre, size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
                 ft.GridView(
                     [
-                        Producto(p["id"], p["nombre"], f"assets/img/{p["imagen"]}", p["precio"], producto_onClick) # type: ignore
+                        Producto(p["id"], p["nombre"], f"assets/images/{p["imagen"]}", p["precio"], producto_onClick) # type: ignore
                         for p in productos
                     ],
                     spacing=3,
@@ -20,7 +20,7 @@ class Layout(ft.Column):
                 ft.Container(
                     ft.Row(
                         [
-                            Producto(p["id"], p["nombre"], f"assets/img/{p["imagen"]}", p["precio"], producto_onClick) # type: ignore
+                            Producto(p["id"], p["nombre"], f"assets/images/{p["imagen"]}", p["precio"], producto_onClick) # type: ignore
                             for p in productos
                         ],
                         spacing=3,
