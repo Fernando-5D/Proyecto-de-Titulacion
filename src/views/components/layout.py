@@ -1,5 +1,5 @@
 import flet as ft
-from views.components.producto import Producto
+from views.components.producto_tarjeta import Producto
 from typing import Literal
 
 class Layout(ft.Column):

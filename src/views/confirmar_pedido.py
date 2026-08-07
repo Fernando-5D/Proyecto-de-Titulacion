@@ -1,19 +1,45 @@
 import flet as ft
+import datetime
 from controllers.ProductoCtrl import ProductoCtrl
+from views.components.producto_lista import Producto
 
 def confirmar_pedido(page: ft.Page):
+    lista_productos = ft.Column(scroll=ft.ScrollMode.AUTO)
+    precio_total = ft.Text(size=20, weight=ft.FontWeight.W_600)
+    
     carrito = page.session.store.get("carrito") or {}
+    def actualizar_productos():
+        carrito = page.session.store.get("carrito") or {}
+        productos = ProductoCtrl().get_productos(list(carrito.keys()))
+        
+        lista_productos.controls = [
+            Producto(
+                id=p["id"],
+                imagen=p["imagen"],
+                nombre=p["nombre"],
+                cantidad=carrito[p["id"]],
+                precio=p["precio"] * carrito[p["id"]],
+                onClick=lambda e: restar_producto(e.control.data)
+            ) for p in productos # type: ignore
+        ]
+        
+        precio_total.value = f"${sum([p["precio"] * carrito[p["id"]] for p in ProductoCtrl().get_productos(list(carrito.keys()))])}" # type: ignore
+        
+        page.update()
+    
     def restar_producto(id: int):
         carrito[id] -= 1
-        if carrito[id] < 1:
-            del carrito[id]
+        if carrito[id] < 1: del carrito[id]
+        
         page.session.store.set("carrito", carrito)
         
-        if carrito:
-            page.go("/confirmar_pedido")
-        else: page.go("/dashboard")
-        
-    productos = ProductoCtrl().get_productos(list(carrito.keys()))
+        if not carrito: page.go("/dashboard")
+        else: actualizar_productos()
+    
+    def ordenar():
+        return
+    
+    actualizar_productos()
     
     return ft.View(
         route="/confirmar_pedido",
@@ -38,34 +64,32 @@ def confirmar_pedido(page: ft.Page):
                 margin=ft.Margin(bottom=5)
             ),
             ft.Divider(),
-            ft.Stack(
+            ft.Column(
                 [
+                    lista_productos,
                     ft.Column(
                         [
-                            ft.ListTile(
-                                leading=ft.Image(f"assets/images/{p['imagen']}", border_radius=ft.BorderRadius.all(10)),
-                                title=ft.Text(f"{p['nombre']} x{carrito[p['id']]}", weight=ft.FontWeight.W_600),
-                                subtitle=ft.Text(f"${p['precio']:.2f}"),
-                                trailing=ft.IconButton(
-                                    ft.Icons.REMOVE,
-                                    ft.Colors.ERROR,
-                                    data=p["id"],
-                                    on_click=lambda e: restar_producto(e.control.data)
-                                )
-                            ) for p in productos # type: ignore
+                            ft.Row(
+                                [
+                                    ft.Text("Total a pagar: ", size=20, weight=ft.FontWeight.W_600),
+                                    precio_total
+                                ],
+                                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                expand=True
+                            ),
+                            ft.FilledButton(
+                                ft.Text("Ordenar", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
+                                bgcolor="#a7201f",
+                                width=300,
+                                style=ft.ButtonStyle(
+                                    padding=15,
+                                    shape=ft.RoundedRectangleBorder(radius=10)
+                                ),
+                                expand=True,
+                                on_click=lambda _: ordenar()
+                            )
                         ],
-                        scroll=ft.ScrollMode.AUTO
-                    ),
-                    ft.FilledButton(
-                        ft.Text("Ordenar", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
-                        bgcolor="#a7201f",
-                        width=300,
-                        style=ft.ButtonStyle(
-                            padding=15,
-                            shape=ft.RoundedRectangleBorder(radius=10)
-                        ),
-                        align=ft.Alignment.BOTTOM_CENTER,
-                        expand=True
+                        align=ft.Alignment.BOTTOM_CENTER
                     )
                 ],
                 expand=True

@@ -19,7 +19,7 @@ class ProductoModel:
             return cursor.fetchall() # type: ignore
         
         except mysql.connector.Error as err:
-            print(f"Error en get: {err}")
+            print(f"Error en get (Producto): {err}")
             return None
         
         finally:

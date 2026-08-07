@@ -14,7 +14,7 @@ class UsuarioModel:
             return cursor.fetchone() # type: ignore
         
         except mysql.connector.Error as err:
-            print(f"Error en data: {err}")
+            print(f"Error en get: {err}")
             return None
         
         finally:
