@@ -36,8 +36,8 @@ class UsuarioCtrl:
             
         except ValidationError as err:
             print(f"Error de validación en registrar: {err}")
-            if "nombre_completo" in err.errors()[0]['loc']:
-                return False, "El nombre completo debe tener entre 3 y 255 caracteres"
+            if "nombres" in err.errors()[0]['loc']:
+                return False, "Los nombres deben tener entre 3 y 255 caracteres"
             
             elif "apellidos" in err.errors()[0]['loc']:
                 return False, "Los apellidos deben tener entre 3 y 255 caracteres"

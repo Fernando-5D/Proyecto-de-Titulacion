@@ -7,7 +7,7 @@ class PedidoModel:
     def __init__(self, db: Database):
         self.db = db
     
-    def get(self, email_usuario: str | None = None):
+    def get(self, email_usuario: str = ""):
         try:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True) # type: ignore
@@ -57,7 +57,7 @@ class PedidoModel:
             conn.commit() # type: ignore
         
         except mysql.connector.Error as err:
-            print(f"Error en crear (Pedido): {err}")
+            print(f"Error en cambiar_estado (Pedido): {err}")
             return None
         
         finally:

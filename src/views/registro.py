@@ -2,7 +2,7 @@ import flet as ft
 from controllers.UsuarioCtrl import UsuarioCtrl
 
 def registro(page: ft.Page):
-    nombres = ft.TextField(label="Nombre Completo")
+    nombres = ft.TextField(label="Nombres")
     alert_nombres = ft.Row(
         [
             ft.Icon(ft.Icons.ERROR_OUTLINE, size=12, color=ft.Colors.ERROR, margin=ft.Margin(top=2)),

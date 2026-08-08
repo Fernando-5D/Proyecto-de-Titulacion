@@ -5,7 +5,7 @@ class ProductoModel:
     def __init__(self, db: Database):
         self.db = db
     
-    def get(self, ids: list[int] | None = None):
+    def get(self, ids: list[int] = []):
         try:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True) # type: ignore

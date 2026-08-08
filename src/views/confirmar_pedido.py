@@ -1,6 +1,6 @@
 import flet as ft
-import datetime
 from controllers.ProductoCtrl import ProductoCtrl
+from controllers.PedidoCtrl import PedidoCtrl
 from views.components.producto_lista import Producto
 
 def confirmar_pedido(page: ft.Page):
@@ -37,7 +37,9 @@ def confirmar_pedido(page: ft.Page):
         else: actualizar_productos()
     
     def ordenar():
-        return
+        PedidoCtrl().crear_pedido(page.session.store.get("user"), carrito) # type: ignore
+        page.session.store.set("carrito", {})
+        page.go("/dashboard")
     
     actualizar_productos()
     
