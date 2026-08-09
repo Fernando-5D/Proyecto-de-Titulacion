@@ -4,8 +4,14 @@ from controllers.PedidoCtrl import PedidoCtrl
 from views.components.producto_lista import Producto
 
 def confirmar_pedido(page: ft.Page):
-    lista_productos = ft.Column(scroll=ft.ScrollMode.AUTO)
+    lista_productos = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True)
     precio_total = ft.Text(size=20, weight=ft.FontWeight.W_600)
+    
+    alert_sheet = ft.BottomSheet(
+        ft.Text(size=15, color=ft.Colors.ON_ERROR, text_align=ft.TextAlign.CENTER, margin=ft.Margin(bottom=25, top=15)),
+        bgcolor=ft.Colors.SURFACE,
+        shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(20, 20, 0, 0))
+    )
     
     carrito = page.session.store.get("carrito") or {}
     def actualizar_productos():
@@ -36,10 +42,16 @@ def confirmar_pedido(page: ft.Page):
         if not carrito: page.go("/dashboard")
         else: actualizar_productos()
     
+    page.overlay.append(alert_sheet)
     def ordenar():
-        PedidoCtrl().crear_pedido(page.session.store.get("user"), carrito) # type: ignore
-        page.session.store.set("carrito", {})
-        page.go("/dashboard")
+        alert_sheet.open = False
+        is_valid, mensaje = PedidoCtrl().crear_pedido(page.session.store.get("user"), carrito) # type: ignore
+        
+        alert_sheet.content.value = mensaje # type: ignore
+        if not is_valid: alert_sheet.open = True
+        else:
+            page.session.store.set("carrito", {})
+            page.go("/dashboard")
     
     actualizar_productos()
     

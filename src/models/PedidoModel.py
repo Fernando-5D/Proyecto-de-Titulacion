@@ -39,10 +39,11 @@ class PedidoModel:
             )
             
             conn.commit() # type: ignore
+            return True, ""
         
         except mysql.connector.Error as err:
             print(f"Error en crear (Pedido): {err}")
-            return None
+            return False, "Hubo un error al registrar tu pedido"
         
         finally:
             cursor.close()
@@ -55,10 +56,10 @@ class PedidoModel:
             
             cursor.execute("UPDATE pedidos SET estado = %s WHERE email_usuario = %s",(estado, email_usuario))
             conn.commit() # type: ignore
-        
+            return True, ""
         except mysql.connector.Error as err:
             print(f"Error en cambiar_estado (Pedido): {err}")
-            return None
+            return False, "Hubo un error al actualizar el estado del pedido"
         
         finally:
             cursor.close()

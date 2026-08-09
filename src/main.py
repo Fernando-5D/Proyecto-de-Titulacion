@@ -3,6 +3,7 @@ from views.sesion import sesion
 from views.registro import registro
 from views.dashboard import dashboard
 from views.confirmar_pedido import confirmar_pedido
+from views.mis_pedidos import mis_pedidos
 from views.perfil import perfil
 
 def main(page: ft.Page):
@@ -29,6 +30,9 @@ def main(page: ft.Page):
         elif page.route == "/confirmar_pedido":
             page.views.append(confirmar_pedido(page))
         
+        elif page.route == "/mis_pedidos":
+            page.views.append(mis_pedidos(page))
+                    
         elif page.route == "/perfil":
             page.views.append(perfil(page))
             

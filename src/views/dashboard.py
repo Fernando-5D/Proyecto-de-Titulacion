@@ -111,7 +111,8 @@ def dashboard(page: ft.Page):
                                                     "assets/icons/orders.svg",
                                                     color=ft.Colors.ON_SURFACE,
                                                     width=20
-                                                )
+                                                ),
+                                                on_click=lambda _: page.go("/mis_pedidos")
                                             ),
                                             ft.PopupMenuItem("Perfil", ft.Icons.PERSON, on_click=lambda _: page.go("/perfil")),
                                         ],
