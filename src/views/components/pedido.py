@@ -4,7 +4,7 @@ from typing import Literal
 from decimal import Decimal
 
 class Pedido(ft.Card):
-    def __init__(self, id: int, fecha: datetime.datetime, estado: Literal["En espera", "Preparando", "Terminado", "Entregado"], pedido: dict[int, int], precio_total: Decimal):
+    def __init__(self, id: int, fecha: datetime.datetime, estado: Literal["En espera", "Preparando", "Terminado", "Entregado"], pedido: list[tuple[str, int]], precio_total: Decimal):
         super().__init__(
             ft.Column(
                 [
@@ -23,7 +23,17 @@ class Pedido(ft.Card):
                     ),
                     ft.Row(
                         [
-                            ft.GridView(expand=True),
+                            ft.GridView(
+                                [
+                                    ft.Stack(
+                                        [
+                                            ft.Image(f"assets/images/{producto[0]}"),
+                                            ft.Text(f"x{producto[1]}")
+                                        ]
+                                    ) for producto in pedido
+                                ],
+                                expand=True
+                            ),
                             ft.Text(f"${precio_total}")
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN
