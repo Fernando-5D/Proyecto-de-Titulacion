@@ -34,7 +34,7 @@ class Pedido(ft.Card):
                                 ],
                                 expand=True
                             ),
-                            ft.Text(f"${precio_total}")
+                            ft.Text(f"${precio_total:.2f}")
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN
                     )

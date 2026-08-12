@@ -5,15 +5,15 @@ class ProductoModel:
     def __init__(self, db: Database):
         self.db = db
     
-    def get(self, ids: list[int] = []):
+    def get(self, campo: list[str] = [], id: list[int] = []):
         try:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True) # type: ignore
             
-            query = "SELECT * FROM productos"
-            if ids: 
-                query += f" WHERE id IN ({', '.join(['%s'] * len(ids))})"
-                cursor.execute(query, tuple(ids))
+            query = f"SELECT {', '.join(campo) if campo else '*'} FROM productos"
+            if id: 
+                query += f" WHERE id IN ({', '.join(['%s'] * len(id))})"
+                cursor.execute(query, tuple(id))
             else: cursor.execute(query)
             
             return cursor.fetchall() # type: ignore
