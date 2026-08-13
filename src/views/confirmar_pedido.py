@@ -16,7 +16,7 @@ def confirmar_pedido(page: ft.Page):
     carrito = page.session.store.get("carrito") or {}
     def actualizar_productos():
         carrito = page.session.store.get("carrito") or {}
-        productos = ProductoCtrl().get_productos(list(carrito.keys()))
+        productos = ProductoCtrl().get_productos(id = list(carrito.keys()))
         
         lista_productos.controls = [
             Producto(
@@ -29,7 +29,7 @@ def confirmar_pedido(page: ft.Page):
             ) for p in productos # type: ignore
         ]
         
-        precio_total.value = f"${sum([p["precio"] * carrito[p["id"]] for p in ProductoCtrl().get_productos(list(carrito.keys()))])}" # type: ignore
+        precio_total.value = f"${sum([p["precio"] * carrito[p["id"]] for p in productos])}" # type: ignore
         
         page.update()
     

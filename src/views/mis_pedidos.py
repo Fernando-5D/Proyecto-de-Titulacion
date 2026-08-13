@@ -1,4 +1,5 @@
 import flet as ft
+import json
 from controllers.PedidoCtrl import PedidoCtrl
 from controllers.ProductoCtrl import ProductoCtrl
 from views.components.pedido import Pedido
@@ -7,7 +8,7 @@ def mis_pedidos(page: ft.Page):
     pedidos = PedidoCtrl().get_pedido(page.session.store.get("user")) # type: ignore
     productos = ProductoCtrl().get_productos(
         ["id", "imagen", "precio"],
-        list(set([producto for pedido in pedidos for producto in pedido["pedido"].keys()])) # type: ignore
+        list(set([producto for pedido in pedidos for producto in json.loads(pedido["pedido"]).keys()])) # type: ignore
     )
     
     return ft.View(
@@ -22,7 +23,7 @@ def mis_pedidos(page: ft.Page):
                         on_click=lambda _: page.go("/dashboard")
                     ),
                     ft.Text(
-                        "Mis pedidos",
+                        "Mis Pedidos",
                         size=20,
                         weight=ft.FontWeight.W_600,
                         align=ft.Alignment.CENTER,
@@ -41,17 +42,18 @@ def mis_pedidos(page: ft.Page):
                         pedido["estado"],
                         [
                             (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
-                            for id_producto, cantidad in pedido["pedido"].items()
+                            for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                         ],
                         sum(
                             [
                                 next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
-                                for id_producto, cantidad in pedido["pedido"].items()
+                                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                             ]
                         )
                     ) for pedido in pedidos # type: ignore
                 ],
-                expand=True
+                expand=True,
+                scroll=ft.ScrollMode.AUTO
             )
         ],
         margin=ft.Margin(3),
