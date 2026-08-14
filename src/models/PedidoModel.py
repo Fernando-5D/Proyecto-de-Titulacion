@@ -12,11 +12,11 @@ class PedidoModel:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True) # type: ignore
             
-            query = "SELECT * FROM pedidos"
+            query = ["SELECT * FROM pedidos", "ORDER BY fecha DESC"]
             if email_usuario:
-                query += " WHERE email_usuario = %s"
-                cursor.execute(query, (email_usuario,))
-            else: cursor.execute(query)
+                query.insert(1, "WHERE email_usuario = %s")
+                cursor.execute(" ".join(query), (email_usuario,))
+            else: cursor.execute(" ".join(query))
             
             return cursor.fetchall() # type: ignore
         

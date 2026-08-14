@@ -11,7 +11,7 @@ class Pedido(ft.Card):
         ]
         
         estado_color = {
-            "En espera": None,
+            "En espera": ft.Colors.BLACK,
             "Preparando": ft.Colors.AMBER,
             "Terminado": ft.Colors.LIGHT_GREEN,
             "Entregado": ft.Colors.LIGHT_BLUE
@@ -26,35 +26,48 @@ class Pedido(ft.Card):
                                 ft.Row(
                                     [
                                         ft.Text(f"#{id}", size=20, weight=ft.FontWeight.W_600),
-                                        ft.Text("Hoy" if fecha.date() == datetime.today().date() else f'{fecha.day} de {meses[fecha.month - 1]}' + fecha.strftime(', %H:%M'), size=10, color=ft.Colors.GREY)
+                                        ft.Text(("Hoy" if fecha.date() == datetime.today().date() else f"{fecha.day}/{meses[fecha.month - 1]}") + fecha.strftime(", %I:%M %p"), size=15, color=ft.Colors.GREY)
                                     ],
                                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                                     vertical_alignment=ft.CrossAxisAlignment.CENTER
                                 ),
-                                ft.Text(f"{estado}", size=20, weight=ft.FontWeight.W_600, color=estado_color[estado])
+                                ft.Container(
+                                    shape=ft.BoxShape.CIRCLE,
+                                    width=15,
+                                    height=15,
+                                    bgcolor=estado_color[estado],
+                                    tooltip=ft.Tooltip(
+                                        estado,
+                                        bgcolor=ft.Colors.WHITE,
+                                        text_style=ft.TextStyle(size=15, color=estado_color[estado], weight=ft.FontWeight.W_600),
+                                        trigger_mode=ft.TooltipTriggerMode.TAP # type: ignore
+                                    )
+                                )
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN
                         ),
-                        ft.ResponsiveRow(
+                        ft.GridView(
                             [
-                                ft.GridView(
+                                ft.Stack(
                                     [
-                                        ft.Stack(
-                                            [
-                                                ft.Image(f"assets/images/{producto[0]}"),
-                                                ft.Text(f"x{producto[1]}", size=15, align=ft.Alignment.BOTTOM_RIGHT)
-                                            ]
-                                        ) for producto in pedido
-                                    ],
-                                    col=8,
-                                    runs_count=3,
-                                    expand=True
-                                ),
-                                ft.Text(f"${precio_total:.2f}", col=4, expand=True)
+                                        ft.Image(f"assets/images/{producto[0]}"),
+                                        ft.Text(f"x{producto[1]}", size=15, weight=ft.FontWeight.W_700, align=ft.Alignment.BOTTOM_RIGHT)
+                                    ]
+                                ) for producto in pedido
                             ],
-                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN
+                            runs_count=4,
+                            expand=True
+                        ),
+                        ft.Row(
+                            [
+                                ft.Text("Total a pagar: ", size=15, weight=ft.FontWeight.W_600),
+                                ft.Text(f"${precio_total}", size=20, weight=ft.FontWeight.W_600)
+                            ],
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                            expand=True
                         )
-                    ]
+                    ],
+                    spacing=12
                 ),
                 padding=10
             )
