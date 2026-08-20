@@ -1,8 +1,94 @@
 import flet as ft
+import json
+from controllers.UsuarioCtrl import UsuarioCtrl
 from controllers.ProductoCtrl import ProductoCtrl
+from controllers.PedidoCtrl import PedidoCtrl
 from views.components.layout import Layout
+from views.components.pedido import Pedido
 
 def dashboard(page: ft.Page):
+    rol = page.session.store.get("rol")
+    pedidos = PedidoCtrl().get_pedido() if rol == "admin" else None
+    productos = ProductoCtrl().get_productos(
+        ["id", "imagen", "precio"],
+        list(set([producto for pedido in pedidos for producto in json.loads(pedido["pedido"]).keys()])) # type: ignore
+    ) if rol == "admin" else ProductoCtrl().get_productos()
+    
+    pedidos_listos = ft.Column(
+        [
+            ft.Text("Historial de Pedidos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
+            ft.Column(
+                [
+                    Pedido(
+                        pedido["id"],
+                        pedido["fecha"],
+                        pedido["estado"],
+                        [
+                            (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
+                            for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                        ],
+                        sum(
+                            [
+                                next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
+                                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                            ]
+                        )
+                    ) for pedido in pedidos if pedido["estado"] in ["Cancelado","Entregado"] # type: ignore
+                ]
+            )
+        ]
+    )
+    
+    pedidos_activos = ft.Column(
+        [
+            ft.Text("Historial de Pedidos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
+            ft.Column(
+                [
+                    Pedido(
+                        pedido["id"],
+                        pedido["fecha"],
+                        pedido["estado"],
+                        [
+                            (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
+                            for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                        ],
+                        sum(
+                            [
+                                next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
+                                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                            ]
+                        )
+                    ) for pedido in pedidos if pedido["estado"] in ["Cancelado","Entregado"] # type: ignore
+                ]
+            )
+        ]
+    )
+    
+    pedidos_pendientes = ft.Column(
+        [
+            ft.Text("Historial de Pedidos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
+            ft.Column(
+                [
+                    Pedido(
+                        pedido["id"],
+                        pedido["fecha"],
+                        pedido["estado"],
+                        [
+                            (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
+                            for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                        ],
+                        sum(
+                            [
+                                next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
+                                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                            ]
+                        )
+                    ) for pedido in pedidos if pedido["estado"] in ["Cancelado","Entregado"] # type: ignore
+                ]
+            )
+        ]
+    )
+    
     sheet_agregado = ft.BottomSheet(
         ft.Container(
             ft.Column(
@@ -56,75 +142,75 @@ def dashboard(page: ft.Page):
         sheet_agregado.open = True
         page.update()
     
-    productos = ProductoCtrl().get_productos()
-    carrito_update()
+    if rol == "cliente": carrito_update()
+    elif rol == "admin": btn_continuar.visible = False
     
     return ft.View(
         route="/dashboard",
         controls=[
             ft.Stack(
                 [
-                    ft.Column(
+                    ft.Stack(
                         [
-                            ft.Container(height=40),
-                            Layout(
-                                "Burritos",
-                                [p for p in productos if p["categoria"] == "Burritos"], # type: ignore
-                                lambda e: agregar_al_carrito(e.control.data),
-                                "row"
-                            ),
-                            Layout(
-                                "Hamburguesas",
-                                [p for p in productos if p["categoria"] == "Hamburguesas"], # type: ignore
-                                lambda e: agregar_al_carrito(e.control.data),
-                                "row"
-                            ),
-                            Layout(
-                                "Snacks",
-                                [p for p in productos if p["categoria"] == "Snacks"], # type: ignore
-                                lambda e: agregar_al_carrito(e.control.data),
-                                "grid"
-                            ),
-                            Layout(
-                                "Bebidas",
-                                [p for p in productos if p["categoria"] == "Bebidas"], # type: ignore
-                                lambda e: agregar_al_carrito(e.control.data),
-                                "grid"
-                            ),
-                            ft.Container(height=50)
-                        ],
-                        scroll=ft.ScrollMode.AUTO,
-                        expand=True
-                    ),
-                    ft.Column(
-                        [
-                            ft.AppBar(
-                                title=ft.Text("Cafetería", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
-                                actions=[
-                                    ft.PopupMenuButton(
-                                        icon=ft.Icon(ft.Icons.MENU, color=ft.Colors.WHITE),
-                                        tooltip="Menu",
-                                        items=[
-                                            ft.PopupMenuItem(
-                                                "Ver mis pedidos",
-                                                ft.Image(
-                                                    "assets/icons/orders.svg",
-                                                    color=ft.Colors.ON_SURFACE,
-                                                    width=20
-                                                ),
-                                                on_click=lambda _: page.go("/mis_pedidos")
-                                            ),
-                                            ft.PopupMenuItem("Perfil", ft.Icons.PERSON, on_click=lambda _: page.go("/perfil")),
-                                        ],
-                                        margin=ft.Margin(right=10)
-                                    )
-                                ],
-                                bgcolor="#a7201f",
-                                shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(10, 10, 10, 10))
+                            ft.Column(
+                                [
+                                    ft.Container(height=40),
+                                    Layout(
+                                        "Burritos",
+                                        [p for p in productos if p["categoria"] == "Burritos"], # type: ignore
+                                        lambda e: agregar_al_carrito(e.control.data),
+                                        "row"
+                                    ),
+                                    Layout(
+                                        "Hamburguesas",
+                                        [p for p in productos if p["categoria"] == "Hamburguesas"], # type: ignore
+                                        lambda e: agregar_al_carrito(e.control.data),
+                                        "row"
+                                    ),
+                                    Layout(
+                                        "Snacks",
+                                        [p for p in productos if p["categoria"] == "Snacks"], # type: ignore
+                                        lambda e: agregar_al_carrito(e.control.data),
+                                        "grid"
+                                    ),
+                                    Layout(
+                                        "Bebidas",
+                                        [p for p in productos if p["categoria"] == "Bebidas"], # type: ignore
+                                        lambda e: agregar_al_carrito(e.control.data),
+                                        "grid"
+                                    ),
+                                    ft.Container(height=50)
+                                ] if rol == "cliente" else
+                                [],
+                                scroll=ft.ScrollMode.AUTO,
+                                expand=True
                             ),
                             btn_continuar
+                        ]
+                    ),
+                    ft.AppBar(
+                        title=ft.Text("Cafetería", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
+                        actions=[
+                            ft.PopupMenuButton(
+                                icon=ft.Icon(ft.Icons.MENU, color=ft.Colors.WHITE),
+                                tooltip="Menu",
+                                items=[
+                                    ft.PopupMenuItem(
+                                        "Ver mis pedidos" if rol == "cliente" else "Historial de pedidos",
+                                        ft.Image(
+                                            "assets/icons/orders.svg",
+                                            color=ft.Colors.ON_SURFACE,
+                                            width=20
+                                        ),
+                                        on_click=lambda _: page.go("/mis_pedidos") if rol == "cliente" else page.go("/historial_pedidos")
+                                    ),
+                                    ft.PopupMenuItem("Perfil", ft.Icons.PERSON, on_click=lambda _: page.go("/perfil")),
+                                ],
+                                margin=ft.Margin(right=10)
+                            )
                         ],
-                        expand=True
+                        bgcolor="#a7201f",
+                        shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(10, 10, 10, 10))
                     )
                 ],
                 expand=True

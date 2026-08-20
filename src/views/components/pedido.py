@@ -4,7 +4,7 @@ from typing import Literal
 from decimal import Decimal
 
 class Pedido(ft.Card):
-    def __init__(self, id: int, fecha: datetime, estado: Literal["En espera", "Preparando", "Terminado", "Entregado"], pedido: list[tuple[str, int]], precio_total: Decimal):
+    def __init__(self, id: int, fecha: datetime, estado: Literal["Cancelado", "En espera", "Preparando", "Terminado", "Entregado"], pedido: list[tuple[str, int]], precio_total: Decimal, rol: Literal["cliente", "admin"] = "cliente", onClick_cancelar: ft.ControlEventHandler[ft.IconButton] | None = None, onClick_aceptar: ft.ControlEventHandler[ft.FilledButton] | None = None):
         meses = [
             "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
             "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
@@ -17,6 +17,41 @@ class Pedido(ft.Card):
             "Terminado": ft.Colors.LIGHT_GREEN_400,
             "Entregado": ft.Colors.LIGHT_BLUE_300
         }
+        
+        estado_admin = {
+            "En espera": "Preparar",
+            "Preparando": "Listo",
+            "Terminado": "Completar"
+        }
+        
+        status = ft.Container(
+            shape=ft.BoxShape.CIRCLE,
+            width=15,
+            height=15,
+            bgcolor=estado_color[estado],
+            tooltip=ft.Tooltip(
+                estado,
+                bgcolor=ft.Colors.WHITE,
+                text_style=ft.TextStyle(size=15, color=estado_color[estado], weight=ft.FontWeight.W_600),
+                trigger_mode=ft.TooltipTriggerMode.TAP # type: ignore
+            )
+        )
+        
+        status_btn = ft.Row(
+            [
+                ft.IconButton(
+                    ft.Icons.REMOVE,
+                    ft.Colors.WHITE,
+                    bgcolor=ft.Colors.RED_400,
+                    on_click=onClick_cancelar # type: ignore
+                ),
+                ft.FilledButton(
+                    ft.Text(estado_admin[estado]),
+                    bgcolor=ft.Colors.LIGHT_GREEN_400,
+                    on_click=onClick_aceptar # type: ignore
+                )
+            ]
+        )
         
         super().__init__(
             ft.Container(
@@ -32,18 +67,7 @@ class Pedido(ft.Card):
                                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                                     vertical_alignment=ft.CrossAxisAlignment.CENTER
                                 ),
-                                ft.Container(
-                                    shape=ft.BoxShape.CIRCLE,
-                                    width=15,
-                                    height=15,
-                                    bgcolor=estado_color[estado],
-                                    tooltip=ft.Tooltip(
-                                        estado,
-                                        bgcolor=ft.Colors.WHITE,
-                                        text_style=ft.TextStyle(size=15, color=estado_color[estado], weight=ft.FontWeight.W_600),
-                                        trigger_mode=ft.TooltipTriggerMode.TAP # type: ignore
-                                    )
-                                )
+                                status if rol == "cliente" else status_btn
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN
                         ),

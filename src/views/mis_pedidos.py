@@ -1,8 +1,7 @@
 import flet as ft
 import json
-from datetime import datetime
-from controllers.PedidoCtrl import PedidoCtrl
 from controllers.ProductoCtrl import ProductoCtrl
+from controllers.PedidoCtrl import PedidoCtrl
 from views.components.pedido import Pedido
 
 def mis_pedidos(page: ft.Page):

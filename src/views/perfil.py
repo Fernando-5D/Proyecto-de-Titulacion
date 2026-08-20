@@ -2,6 +2,16 @@ import flet as ft
 from controllers.UsuarioCtrl import UsuarioCtrl
 
 def perfil(page: ft.Page):
+    eliminar_btn = ft.FilledButton(
+        ft.Text("Eliminar cuenta", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
+        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10), padding=15),
+        bgcolor=ft.Colors.RED,
+        width=300,
+        margin=ft.Margin(top=10),
+        align=ft.Alignment.BOTTOM_CENTER,
+        on_click=lambda _: abrir_shtEliminar()
+    )
+    
     alert_eliminar = ft.Row(
         [
             ft.Icon(ft.Icons.ERROR_OUTLINE, size=12, color=ft.Colors.ERROR, margin=ft.Margin(top=2)),
@@ -66,6 +76,9 @@ def perfil(page: ft.Page):
     user = UsuarioCtrl().get_usuario(page.session.store.get("user"), ["nombres", "apellidos"]) # type: ignore
     nombre_usuario = ("Usuario" if not user else f"{user['nombres']} {user['apellidos']}").title()
     
+    if page.session.store.get("rol") == "admin":
+        eliminar_btn.visible = False
+    
     return ft.View(
         route="/perfil",
         controls=[
@@ -108,17 +121,9 @@ def perfil(page: ft.Page):
                 ft.Text("Cerrar sesion", size=20, color=ft.Colors.RED, weight=ft.FontWeight.W_600),
                 style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10), padding=15),
                 width=300,
-                margin=ft.Margin(bottom=10),
                 on_click=lambda _: cerrar_sesion()
             ),
-            ft.FilledButton(
-                ft.Text("Eliminar cuenta", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
-                style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10), padding=15),
-                bgcolor=ft.Colors.RED,
-                width=300,
-                align=ft.Alignment.BOTTOM_CENTER,
-                on_click=lambda _: abrir_shtEliminar()
-            )
+            eliminar_btn
         ],
         margin=ft.Margin(3),
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,

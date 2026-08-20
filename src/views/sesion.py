@@ -62,7 +62,11 @@ def sesion(page: ft.Page):
                 page.update()
                 
                 page.session.store.set("user", email.value)
-                page.session.store.set("carrito", {})
+                page.session.store.set("rol", UsuarioCtrl().get_usuario(email.value, ["rol"]))
+                
+                if page.session.store.get("rol") == "cliente":
+                    page.session.store.set("carrito", {})
+                
                 page.go("/dashboard")
             
         page.update()
