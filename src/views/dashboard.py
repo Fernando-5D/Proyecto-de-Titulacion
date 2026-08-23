@@ -16,7 +16,7 @@ def dashboard(page: ft.Page):
     
     pedidos_listos = ft.Column(
         [
-            ft.Text("Historial de Pedidos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
+            ft.Text("Listos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
             ft.Column(
                 [
                     Pedido(
@@ -33,7 +33,7 @@ def dashboard(page: ft.Page):
                                 for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                             ]
                         )
-                    ) for pedido in pedidos if pedido["estado"] in ["Cancelado","Entregado"] # type: ignore
+                    ) for pedido in pedidos if pedido["estado"] == "Terminado" # type: ignore
                 ]
             )
         ]
@@ -41,7 +41,7 @@ def dashboard(page: ft.Page):
     
     pedidos_activos = ft.Column(
         [
-            ft.Text("Historial de Pedidos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
+            ft.Text("Activos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
             ft.Column(
                 [
                     Pedido(
@@ -58,7 +58,7 @@ def dashboard(page: ft.Page):
                                 for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                             ]
                         )
-                    ) for pedido in pedidos if pedido["estado"] in ["Cancelado","Entregado"] # type: ignore
+                    ) for pedido in pedidos if pedido["estado"] == "Preparando" # type: ignore
                 ]
             )
         ]
@@ -66,7 +66,7 @@ def dashboard(page: ft.Page):
     
     pedidos_pendientes = ft.Column(
         [
-            ft.Text("Historial de Pedidos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
+            ft.Text("Pendientes", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
             ft.Column(
                 [
                     Pedido(
@@ -83,7 +83,7 @@ def dashboard(page: ft.Page):
                                 for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                             ]
                         )
-                    ) for pedido in pedidos if pedido["estado"] in ["Cancelado","Entregado"] # type: ignore
+                    ) for pedido in pedidos if pedido["estado"] == "En espera" # type: ignore
                 ]
             )
         ]
@@ -181,7 +181,11 @@ def dashboard(page: ft.Page):
                                     ),
                                     ft.Container(height=50)
                                 ] if rol == "cliente" else
-                                [],
+                                [
+                                    pedidos_listos,
+                                    pedidos_activos,
+                                    pedidos_pendientes
+                                ],
                                 scroll=ft.ScrollMode.AUTO,
                                 expand=True
                             ),

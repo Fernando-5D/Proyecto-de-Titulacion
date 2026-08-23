@@ -6,8 +6,8 @@ class PedidoCtrl:
     def __init__(self):
         self.model = PedidoModel(Database())
     
-    def get_pedido(self, email_usuario: str = ""):
-        return self.model.get(email_usuario)
+    def get_pedido(self, email_usuario: str = "", estado: list[Literal["Cancelado", "En espera", "Preparando", "Terminado", "Entregado"]] = []):
+        return self.model.get(email_usuario, estado)
     
     def crear_pedido(self, email_usuario: str, pedido: dict[int, int]):
         return self.model.crear(email_usuario, pedido)

@@ -7,17 +7,27 @@ class PedidoModel:
     def __init__(self, db: Database):
         self.db = db
     
-    def get(self, email_usuario: str = ""):
+    def get(self, email_usuario: str = "", estado: list[Literal["Cancelado", "En espera", "Preparando", "Terminado", "Entregado"]] = []):
         try:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True) # type: ignore
             
             query = ["SELECT * FROM pedidos", "ORDER BY fecha DESC"]
-            if email_usuario:
-                query.insert(1, "WHERE email_usuario = %s")
-                cursor.execute(" ".join(query), (email_usuario,))
-            else: cursor.execute(" ".join(query))
+            last_index = placeholders = None
+            params = ()
             
+            if email_usuario or estado:
+                if email_usuario: last_index = query.index(query[-1])
+                if estado: placeholders = ", ".join(['%s'] * len(estado))
+                
+                query.insert(last_index, f"WHERE {'email_usuario' if email_usuario else 'estado'} {'= %s' if email_usuario else f'IN [{placeholders}]'}") # type: ignore
+                
+                if email_usuario and estado:
+                    query.insert(last_index, f"AND estado IN [{placeholders}]") # type: ignore
+                    params = (email_usuario, estado)
+                else: params = (email_usuario,) if email_usuario else (estado,)
+            
+            cursor.execute(" ".join(query), params)
             return cursor.fetchall() # type: ignore
         
         except mysql.connector.Error as err:
