@@ -32,7 +32,10 @@ def dashboard(page: ft.Page):
                                 next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
                                 for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                             ]
-                        )
+                        ),
+                        page.session.store.get("rol"), # type: ignore
+                        lambda _: pedido_cancelar(),
+                        lambda e: pedido_aceptar(e)
                     ) for pedido in pedidos if pedido["estado"] == "Terminado" # type: ignore
                 ]
             )
@@ -57,7 +60,10 @@ def dashboard(page: ft.Page):
                                 next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
                                 for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                             ]
-                        )
+                        ),
+                        page.session.store.get("rol"), # type: ignore
+                        lambda _: pedido_cancelar(),
+                        lambda e: pedido_aceptar(e)
                     ) for pedido in pedidos if pedido["estado"] == "Preparando" # type: ignore
                 ]
             )
@@ -82,11 +88,23 @@ def dashboard(page: ft.Page):
                                 next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
                                 for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                             ]
-                        )
+                        ),
+                        page.session.store.get("rol"), # type: ignore
+                        lambda _: pedido_cancelar(),
+                        lambda e: pedido_aceptar(e)
                     ) for pedido in pedidos if pedido["estado"] == "En espera" # type: ignore
                 ]
             )
         ]
+    )
+    
+    sinPedidos_txt = ft.Text(
+        "No tienes pedidos ahora mismo",
+        size=15,
+        weight=ft.FontWeight.W_600,
+        align=ft.Alignment.CENTER,
+        margin=ft.Margin(top=50, bottom=50),
+        visible=False
     )
     
     sheet_agregado = ft.BottomSheet(
@@ -142,8 +160,98 @@ def dashboard(page: ft.Page):
         sheet_agregado.open = True
         page.update()
     
+    def pedido_cancelar():
+        return
+    
+    def pedido_aceptar(e):
+        return
+    
+    def pedidos_update():
+        pedidos = PedidoCtrl().get_pedido()
+        productos = ProductoCtrl().get_productos(
+            ["id", "imagen", "precio"],
+            list(set([producto for pedido in pedidos for producto in json.loads(pedido["pedido"]).keys()])) # type: ignore
+        )
+        
+        pedidos_listos.controls[1].controls = [ # type: ignore
+            Pedido(
+                pedido["id"],
+                pedido["fecha"],
+                pedido["estado"],
+                [
+                    (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
+                    for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                ],
+                sum(
+                    [
+                        next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
+                        for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                    ]
+                ),
+                page.session.store.get("rol"), # type: ignore
+                lambda _: pedido_cancelar(),
+                lambda e: pedido_aceptar(e)
+            ) for pedido in pedidos if pedido["estado"] == "Terminado" # type: ignore
+        ]
+        
+        pedidos_activos.controls[1].controls = [ # type: ignore
+            Pedido(
+                pedido["id"],
+                pedido["fecha"],
+                pedido["estado"],
+                [
+                    (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
+                    for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                ],
+                sum(
+                    [
+                        next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
+                        for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                    ]
+                ),
+                page.session.store.get("rol"), # type: ignore
+                lambda _: pedido_cancelar(),
+                lambda e: pedido_aceptar(e)
+            ) for pedido in pedidos if pedido["estado"] == "Preparando" # type: ignore
+        ]
+        
+        pedidos_pendientes.controls[1].controls = [ # type: ignore
+            Pedido(
+                pedido["id"],
+                pedido["fecha"],
+                pedido["estado"],
+                [
+                    (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
+                    for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                ],
+                sum(
+                    [
+                        next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
+                        for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                    ]
+                ),
+                page.session.store.get("rol"), # type: ignore
+                lambda _: pedido_cancelar(),
+                lambda e: pedido_aceptar(e)
+            ) for pedido in pedidos if pedido["estado"] == "En espera" # type: ignore
+        ]
+        
+        if not pedidos_listos.controls[1].controls: # type: ignore
+            pedidos_listos.visible = False
+        
+        if not pedidos_activos.controls[1].controls: # type: ignore
+            pedidos_activos.visible = False
+        
+        if not pedidos_pendientes.controls[1].controls: # type: ignore
+            pedidos_pendientes.visible = False
+        
+        if not (pedidos_listos.controls[1].controls or pedidos_activos.controls[1].controls or pedidos_pendientes.controls[1].controls): # type: ignore
+            sinPedidos_txt.visible = True
+    
     if rol == "cliente": carrito_update()
-    elif rol == "admin": btn_continuar.visible = False
+    elif rol == "admin":
+        btn_continuar.visible = False
+        pedidos_update()
     
     return ft.View(
         route="/dashboard",
