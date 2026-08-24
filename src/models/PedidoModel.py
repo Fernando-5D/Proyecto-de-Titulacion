@@ -59,14 +59,15 @@ class PedidoModel:
             cursor.close()
             conn.close() # type: ignore
     
-    def cambiar_estado(self, email_usuario: str, estado: Literal["En espera", "Preparando", "Terminado", "Entregado"]):
+    def cambiar_estado(self, id: int, estado: Literal["En espera", "Preparando", "Terminado", "Entregado"]):
         try:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True) # type: ignore
             
-            cursor.execute("UPDATE pedidos SET estado = %s WHERE email_usuario = %s",(estado, email_usuario))
+            cursor.execute("UPDATE pedidos SET estado = %s WHERE id = %s",(estado, id))
             conn.commit() # type: ignore
             return True, ""
+        
         except mysql.connector.Error as err:
             print(f"Error en cambiar_estado (Pedido): {err}")
             return False, "Hubo un error al actualizar el estado del pedido"

@@ -48,7 +48,7 @@ class Pedido(ft.Card):
                 ft.FilledButton(
                     ft.Text(estado_admin[estado]),
                     bgcolor=ft.Colors.LIGHT_GREEN_400,
-                    on_click=onClick_aceptar # type: ignore
+                    on_click=onClick_aceptar
                 )
             ]
         )

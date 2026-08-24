@@ -34,7 +34,7 @@ def dashboard(page: ft.Page):
                             ]
                         ),
                         page.session.store.get("rol"), # type: ignore
-                        lambda _: pedido_cancelar(),
+                        lambda e: pedido_cancelar(e),
                         lambda e: pedido_aceptar(e)
                     ) for pedido in pedidos if pedido["estado"] == "Terminado" # type: ignore
                 ]
@@ -62,7 +62,7 @@ def dashboard(page: ft.Page):
                             ]
                         ),
                         page.session.store.get("rol"), # type: ignore
-                        lambda _: pedido_cancelar(),
+                        lambda e: pedido_cancelar(e),
                         lambda e: pedido_aceptar(e)
                     ) for pedido in pedidos if pedido["estado"] == "Preparando" # type: ignore
                 ]
@@ -90,7 +90,7 @@ def dashboard(page: ft.Page):
                             ]
                         ),
                         page.session.store.get("rol"), # type: ignore
-                        lambda _: pedido_cancelar(),
+                        lambda e: pedido_cancelar(e),
                         lambda e: pedido_aceptar(e)
                     ) for pedido in pedidos if pedido["estado"] == "En espera" # type: ignore
                 ]
@@ -160,11 +160,13 @@ def dashboard(page: ft.Page):
         sheet_agregado.open = True
         page.update()
     
-    def pedido_cancelar():
-        return
+    def pedido_cancelar(e):
+        PedidoCtrl().cambiarEstado_pedido(e.control.data, "Cancelado") # type: ignore
+        pedidos_update()
     
     def pedido_aceptar(e):
-        return
+        PedidoCtrl().cambiarEstado_pedido(e.control.data, "Cancelado") # type: ignore
+        pedidos_update()
     
     def pedidos_update():
         pedidos = PedidoCtrl().get_pedido()
@@ -189,7 +191,7 @@ def dashboard(page: ft.Page):
                     ]
                 ),
                 page.session.store.get("rol"), # type: ignore
-                lambda _: pedido_cancelar(),
+                lambda e: pedido_cancelar(e),
                 lambda e: pedido_aceptar(e)
             ) for pedido in pedidos if pedido["estado"] == "Terminado" # type: ignore
         ]
@@ -210,7 +212,7 @@ def dashboard(page: ft.Page):
                     ]
                 ),
                 page.session.store.get("rol"), # type: ignore
-                lambda _: pedido_cancelar(),
+                lambda e: pedido_cancelar(e),
                 lambda e: pedido_aceptar(e)
             ) for pedido in pedidos if pedido["estado"] == "Preparando" # type: ignore
         ]
@@ -231,7 +233,7 @@ def dashboard(page: ft.Page):
                     ]
                 ),
                 page.session.store.get("rol"), # type: ignore
-                lambda _: pedido_cancelar(),
+                lambda e: pedido_cancelar(e),
                 lambda e: pedido_aceptar(e)
             ) for pedido in pedidos if pedido["estado"] == "En espera" # type: ignore
         ]
