@@ -12,5 +12,5 @@ class PedidoCtrl:
     def crear_pedido(self, email_usuario: str, pedido: dict[int, int]):
         return self.model.crear(email_usuario, pedido)
     
-    def cambiarEstado_pedido(self, id: int, estado: Literal["En espera", "Preparando", "Terminado", "Entregado"]):
+    def cambiarEstado_pedido(self, id: int, estado: Literal["Cancelado", "En espera", "Preparando", "Terminado", "Entregado"]):
         return self.model.cambiar_estado(id, estado)

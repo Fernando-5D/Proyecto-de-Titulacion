@@ -107,6 +107,12 @@ def dashboard(page: ft.Page):
         visible=False
     )
     
+    dashboardAdmin = [
+        pedidos_listos,
+        pedidos_activos,
+        pedidos_pendientes
+    ]
+    
     sheet_agregado = ft.BottomSheet(
         ft.Container(
             ft.Column(
@@ -161,11 +167,17 @@ def dashboard(page: ft.Page):
         page.update()
     
     def pedido_cancelar(e):
-        PedidoCtrl().cambiarEstado_pedido(e.control.data, "Cancelado") # type: ignore
+        PedidoCtrl().cambiarEstado_pedido(e.control.data[0], "Cancelado") # type: ignore
         pedidos_update()
     
     def pedido_aceptar(e):
-        PedidoCtrl().cambiarEstado_pedido(e.control.data, "Cancelado") # type: ignore
+        estado_sig = {
+            "En espera": "Preparando",
+            "Preparando": "Terminado",
+            "Terminado": "Entregado"
+        }
+        
+        PedidoCtrl().cambiarEstado_pedido(e.control.data[0], estado_sig[e.control.data[1]]) # type: ignore
         pedidos_update()
     
     def pedidos_update():
@@ -248,7 +260,8 @@ def dashboard(page: ft.Page):
             pedidos_pendientes.visible = False
         
         if not (pedidos_listos.controls[1].controls or pedidos_activos.controls[1].controls or pedidos_pendientes.controls[1].controls): # type: ignore
-            sinPedidos_txt.visible = True
+            nonlocal dashboardAdmin
+            dashboardAdmin = [sinPedidos_txt]
     
     if rol == "cliente": carrito_update()
     elif rol == "admin":
@@ -291,11 +304,7 @@ def dashboard(page: ft.Page):
                                     ),
                                     ft.Container(height=50)
                                 ] if rol == "cliente" else
-                                [
-                                    pedidos_listos,
-                                    pedidos_activos,
-                                    pedidos_pendientes
-                                ],
+                                dashboardAdmin,
                                 scroll=ft.ScrollMode.AUTO,
                                 expand=True
                             ),
@@ -326,8 +335,7 @@ def dashboard(page: ft.Page):
                         bgcolor="#a7201f",
                         shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(10, 10, 10, 10))
                     )
-                ],
-                expand=True
+                ]
             )
         ],
         margin=ft.Margin(2),

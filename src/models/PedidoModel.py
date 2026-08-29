@@ -59,7 +59,7 @@ class PedidoModel:
             cursor.close()
             conn.close() # type: ignore
     
-    def cambiar_estado(self, id: int, estado: Literal["En espera", "Preparando", "Terminado", "Entregado"]):
+    def cambiar_estado(self, id: int, estado: Literal["Cancelado", "En espera", "Preparando", "Terminado", "Entregado"]):
         try:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True) # type: ignore
