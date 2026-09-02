@@ -7,7 +7,7 @@ from views.mis_pedidos import mis_pedidos
 from views.perfil import perfil
 
 def main(page: ft.Page):
-    page.title = "Proyecto Titulo"
+    page.title = "Sabrosos"
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
     page.window.width = 313
