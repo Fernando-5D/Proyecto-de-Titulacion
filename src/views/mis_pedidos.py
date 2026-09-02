@@ -1,5 +1,6 @@
 import flet as ft
 import json
+from controllers.PedidoCtrl import PedidoCtrl
 from controllers.ProductoCtrl import ProductoCtrl
 from controllers.PedidoCtrl import PedidoCtrl
 from views.components.pedido import Pedido
@@ -10,52 +11,6 @@ def mis_pedidos(page: ft.Page):
         ["id", "imagen", "precio"],
         list(set([producto for pedido in pedidos for producto in json.loads(pedido["pedido"]).keys()])) # type: ignore
     )
-    
-    pedidos_actuales = [
-        Pedido(
-            pedido["id"],
-            pedido["fecha"],
-            pedido["estado"],
-            [
-                (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
-                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
-            ],
-            sum(
-                [
-                    next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
-                    for id_producto, cantidad in json.loads(pedido["pedido"]).items()
-                ]
-            )
-        ) for pedido in pedidos if pedido["estado"] not in ["Cancelado","Entregado"] # type: ignore
-    ]
-    
-    pedidos_historial = ft.Column(
-        [
-            ft.Text("Historial de Pedidos", size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
-            ft.Column(
-                [
-                    Pedido(
-                        pedido["id"],
-                        pedido["fecha"],
-                        pedido["estado"],
-                        [
-                            (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
-                            for id_producto, cantidad in json.loads(pedido["pedido"]).items()
-                        ],
-                        sum(
-                            [
-                                next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
-                                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
-                            ]
-                        )
-                    ) for pedido in pedidos if pedido["estado"] in ["Cancelado","Entregado"] # type: ignore
-                ]
-            )
-        ]
-    )
-    
-    if not pedidos_historial.controls[1].controls: # type: ignore
-        pedidos_historial.visible = False
     
     return ft.View(
         route="/mis_pedidos",
@@ -82,20 +37,21 @@ def mis_pedidos(page: ft.Page):
             ft.Divider(),
             ft.Column(
                 [
-                    ft.Column(
-                        pedidos_actuales if pedidos_actuales else # type: ignore
+                    Pedido(
+                        pedido["id"],
+                        pedido["fecha"],
+                        pedido["estado"],
                         [
-                            ft.Text(
-                                "No tienes pedidos ahora mismo",
-                                size=15,
-                                weight=ft.FontWeight.W_600,
-                                align=ft.Alignment.CENTER,
-                                margin=ft.Margin(top=50, bottom=50)
-                            )
+                            (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
+                            for id_producto, cantidad in json.loads(pedido["pedido"]).items()
                         ],
-                        align=ft.Alignment.CENTER
-                    ),
-                    pedidos_historial
+                        sum(
+                            [
+                                next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
+                                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                            ]
+                        )
+                    ) for pedido in pedidos # type: ignore
                 ],
                 expand=True,
                 scroll=ft.ScrollMode.AUTO

@@ -17,11 +17,10 @@ class Pedido(ft.Card):
         ]
         
         estado_color = {
-            "Cancelado": ft.Colors.RED_400,
-            "En espera": ft.Colors.BLACK_87,
-            "Preparando": ft.Colors.AMBER_400,
-            "Terminado": ft.Colors.LIGHT_GREEN_400,
-            "Entregado": ft.Colors.LIGHT_BLUE_300
+            "En espera": ft.Colors.BLACK,
+            "Preparando": ft.Colors.AMBER,
+            "Terminado": ft.Colors.LIGHT_GREEN,
+            "Entregado": ft.Colors.LIGHT_BLUE
         }
         
         status = ft.Container(
@@ -86,7 +85,7 @@ class Pedido(ft.Card):
                         ),
                         ft.Row(
                             [
-                                ft.Text("Monto Total: ", size=15, weight=ft.FontWeight.W_600),
+                                ft.Text("Total a pagar: ", size=15, weight=ft.FontWeight.W_600),
                                 ft.Text(f"${precio_total}", size=20, weight=ft.FontWeight.W_600)
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
