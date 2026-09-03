@@ -76,9 +76,6 @@ def perfil(page: ft.Page):
     user = UsuarioCtrl().get_usuario(page.session.store.get("user"), ["nombres", "apellidos"]) # type: ignore
     nombre_usuario = ("Usuario" if not user else f"{user['nombres']} {user['apellidos']}").title()
     
-    if page.session.store.get("rol") == "admin":
-        eliminar_btn.visible = False
-    
     return ft.View(
         route="/perfil",
         controls=[

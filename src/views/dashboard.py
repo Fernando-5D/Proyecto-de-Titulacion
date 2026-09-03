@@ -1,13 +1,22 @@
 import flet as ft
-import json
-from controllers.UsuarioCtrl import UsuarioCtrl
 from controllers.ProductoCtrl import ProductoCtrl
-from controllers.PedidoCtrl import PedidoCtrl
 from views.components.layout import Layout
-from views.components.pedido import Pedido
 
 def dashboard(page: ft.Page):
     productos = ProductoCtrl().get_productos()
+    
+    btn_continuar = ft.FilledButton(
+        ft.Text("Continuar", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
+        bgcolor="#a7201f",
+        width=300,
+        style=ft.ButtonStyle(
+            padding=15,
+            shape=ft.RoundedRectangleBorder(radius=10)
+        ),
+        align=ft.Alignment.BOTTOM_CENTER,
+        expand=True,
+        on_click=lambda _: page.go("/confirmar_pedido")
+    )
     
     sheet_agregado = ft.BottomSheet(
         ft.Container(
@@ -29,19 +38,6 @@ def dashboard(page: ft.Page):
             padding=15
         ),
         shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(15, 15, 0, 0))
-    )
-    
-    btn_continuar = ft.FilledButton(
-        ft.Text("Continuar", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
-        bgcolor="#a7201f",
-        width=300,
-        style=ft.ButtonStyle(
-            padding=15,
-            shape=ft.RoundedRectangleBorder(radius=10)
-        ),
-        align=ft.Alignment.BOTTOM_CENTER,
-        expand=True,
-        on_click=lambda _: page.go("/confirmar_pedido")
     )
     
     carrito = page.session.store.get("carrito") or {}
@@ -73,7 +69,6 @@ def dashboard(page: ft.Page):
                         [
                             ft.Column(
                                 [
-                                    ft.Container(height=40),
                                     Layout(
                                         "Burritos",
                                         [p for p in productos if p["categoria"] == "Burritos"], # type: ignore
@@ -97,14 +92,15 @@ def dashboard(page: ft.Page):
                                         [p for p in productos if p["categoria"] == "Bebidas"], # type: ignore
                                         lambda e: agregar_al_carrito(e.control.data),
                                         "grid"
-                                    ),
-                                    ft.Container(height=50)
+                                    )
                                 ],
+                                margin=ft.Margin(top=50, bottom=50),
                                 scroll=ft.ScrollMode.AUTO,
                                 expand=True
                             ),
                             btn_continuar
-                        ]
+                        ],
+                        expand=True
                     ),
                     ft.AppBar(
                         title=ft.Text("Sabrosos", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
@@ -128,9 +124,11 @@ def dashboard(page: ft.Page):
                             )
                         ],
                         bgcolor="#a7201f",
-                        shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(10, 10, 10, 10))
+                        shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(10, 10, 10, 10)),
+                        visible=False
                     )
-                ]
+                ],
+                expand=True
             )
         ],
         margin=ft.Margin(2),
