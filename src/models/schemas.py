@@ -6,4 +6,4 @@ class UsuarioBase_Schema(BaseModel):
     
 class UsuarioRegistro_Schema(UsuarioBase_Schema):
     nombres: str = Field(min_length=3, max_length=255)
-    apellidos: str = Field(min_length=3, max_length=255)
+    apellidos: str = Field(max_length=255)

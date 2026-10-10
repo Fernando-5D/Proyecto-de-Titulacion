@@ -63,70 +63,64 @@ def dashboard(page: ft.Page):
     return ft.View(
         route="/dashboard",
         controls=[
+            ft.AppBar(
+                title=ft.Text("Sabrosos", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
+                actions=[
+                    ft.PopupMenuButton(
+                        icon=ft.Icon(ft.Icons.MENU, color=ft.Colors.WHITE),
+                        tooltip="Menu",
+                        items=[
+                            ft.PopupMenuItem(
+                                "Ver mis pedidos" ,
+                                ft.Image(
+                                    "assets/icons/orders.svg",
+                                    color=ft.Colors.ON_SURFACE,
+                                    width=20
+                                ),
+                                on_click=lambda _: page.go("/mis_pedidos")
+                            ),
+                            ft.PopupMenuItem("Perfil", ft.Icons.PERSON, on_click=lambda _: page.go("/perfil")),
+                        ],
+                        margin=ft.Margin(right=10)
+                    )
+                ],
+                bgcolor="#a7201f",
+                shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(10, 10, 10, 10))
+            ),
             ft.Stack(
                 [
-                    ft.Stack(
+                    ft.Column(
                         [
-                            ft.Column(
-                                [
-                                    Layout(
-                                        "Burritos",
-                                        [p for p in productos if p["categoria"] == "Burritos"], # type: ignore
-                                        lambda e: agregar_al_carrito(e.control.data),
-                                        "row"
-                                    ),
-                                    Layout(
-                                        "Hamburguesas",
-                                        [p for p in productos if p["categoria"] == "Hamburguesas"], # type: ignore
-                                        lambda e: agregar_al_carrito(e.control.data),
-                                        "row"
-                                    ),
-                                    Layout(
-                                        "Snacks",
-                                        [p for p in productos if p["categoria"] == "Snacks"], # type: ignore
-                                        lambda e: agregar_al_carrito(e.control.data),
-                                        "grid"
-                                    ),
-                                    Layout(
-                                        "Bebidas",
-                                        [p for p in productos if p["categoria"] == "Bebidas"], # type: ignore
-                                        lambda e: agregar_al_carrito(e.control.data),
-                                        "grid"
-                                    )
-                                ],
-                                margin=ft.Margin(top=50, bottom=50),
-                                scroll=ft.ScrollMode.AUTO,
-                                expand=True
+                            Layout(
+                                "Burritos",
+                                [p for p in productos if p["categoria"] == "Burritos"], # type: ignore
+                                lambda e: agregar_al_carrito(e.control.data),
+                                "row"
                             ),
-                            btn_continuar
-                        ],
-                        expand=True
-                    ),
-                    ft.AppBar(
-                        title=ft.Text("Sabrosos", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
-                        actions=[
-                            ft.PopupMenuButton(
-                                icon=ft.Icon(ft.Icons.MENU, color=ft.Colors.WHITE),
-                                tooltip="Menu",
-                                items=[
-                                    ft.PopupMenuItem(
-                                        "Ver mis pedidos" ,
-                                        ft.Image(
-                                            "assets/icons/orders.svg",
-                                            color=ft.Colors.ON_SURFACE,
-                                            width=20
-                                        ),
-                                        on_click=lambda _: page.go("/mis_pedidos")
-                                    ),
-                                    ft.PopupMenuItem("Perfil", ft.Icons.PERSON, on_click=lambda _: page.go("/perfil")),
-                                ],
-                                margin=ft.Margin(right=10)
+                            Layout(
+                                "Hamburguesas",
+                                [p for p in productos if p["categoria"] == "Hamburguesas"], # type: ignore
+                                lambda e: agregar_al_carrito(e.control.data),
+                                "row"
+                            ),
+                            Layout(
+                                "Snacks",
+                                [p for p in productos if p["categoria"] == "Snacks"], # type: ignore
+                                lambda e: agregar_al_carrito(e.control.data),
+                                        "grid"
+                            ),
+                            Layout(
+                                "Bebidas",
+                                [p for p in productos if p["categoria"] == "Bebidas"], # type: ignore
+                                lambda e: agregar_al_carrito(e.control.data),
+                                "grid"
                             )
                         ],
-                        bgcolor="#a7201f",
-                        shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(10, 10, 10, 10)),
-                        visible=False
-                    )
+                        margin=ft.Margin(bottom=50),
+                        scroll=ft.ScrollMode.AUTO,
+                        expand=True
+                    ),
+                    btn_continuar
                 ],
                 expand=True
             )

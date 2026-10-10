@@ -53,10 +53,6 @@ def registro(page: ft.Page):
             alert_nombres.controls[1].value = "Este campo es obligatorio" # type: ignore
             alert_nombres.visible = True
             
-        if not apellidos.value:
-            alert_apellidos.controls[1].value = "Este campo es obligatorio" # type: ignore
-            alert_apellidos.visible = True
-            
         if not email.value:
             alert_email.controls[1].value = "Este campo es obligatorio" # type: ignore
             alert_email.visible = True
@@ -65,7 +61,7 @@ def registro(page: ft.Page):
             alert_passw.controls[1].value = "Este campo es obligatorio" # type: ignore
             alert_passw.visible = True
         
-        if nombres.value and apellidos.value and email.value and passw.value:
+        if nombres.value and email.value and passw.value:
             is_valid, mensaje = UsuarioCtrl().registrar(nombres.value, apellidos.value, email.value, passw.value) # type: ignore
             
             if not is_valid:
