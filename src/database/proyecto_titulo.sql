@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
--- Volcando datos para la tabla proyecto_titulo.usuarios: ~1 rows (aproximadamente)
+-- Volcando datos para la tabla proyecto_titulo.usuarios: ~0 rows (aproximadamente)
 REPLACE INTO `usuarios` (`id`, `nombres`, `apellidos`, `email`, `passw`) VALUES
 	(1, 'Admin', '', 'admin@mail.com', '$2b$12$q0cCIhgdr4Lr1GTCAXGAs.AgbgIiBxzAGeCdugHnj6GXnWj.aN4Oi');
 
