@@ -3,7 +3,7 @@ from controllers.ProductoCtrl import ProductoCtrl
 from controllers.PedidoCtrl import PedidoCtrl
 from views.components.producto_lista import Producto
 
-def confirmar_pedido(page: ft.Page):
+def ver_carrito(page: ft.Page):
     lista_productos = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True)
     precio_total = ft.Text(size=20, weight=ft.FontWeight.W_600)
     
@@ -39,7 +39,7 @@ def confirmar_pedido(page: ft.Page):
         
         page.session.store.set("carrito", carrito)
         
-        if not carrito: page.go("/dashboard")
+        if not carrito: page.go("/ver_carrito")
         else: actualizar_productos()
     
     page.overlay.append(alert_sheet)
@@ -56,7 +56,7 @@ def confirmar_pedido(page: ft.Page):
     actualizar_productos()
     
     return ft.View(
-        route="/confirmar_pedido",
+        route="/ver_carrito",
         controls=[
             ft.Row(
                 [

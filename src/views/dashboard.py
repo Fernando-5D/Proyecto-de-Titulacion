@@ -5,8 +5,8 @@ from views.components.layout import Layout
 def dashboard(page: ft.Page):
     productos = ProductoCtrl().get_productos()
     
-    btn_continuar = ft.FilledButton(
-        ft.Text("Continuar", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
+    btn_carrito = ft.FilledButton(
+        ft.Text("Ver carrito", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
         bgcolor="#a7201f",
         width=300,
         style=ft.ButtonStyle(
@@ -15,7 +15,7 @@ def dashboard(page: ft.Page):
         ),
         align=ft.Alignment.BOTTOM_CENTER,
         expand=True,
-        on_click=lambda _: page.go("/confirmar_pedido")
+        on_click=lambda _: page.go("/ver_carrito")
     )
     
     sheet_agregado = ft.BottomSheet(
@@ -43,11 +43,12 @@ def dashboard(page: ft.Page):
     carrito = page.session.store.get("carrito") or {}
     def carrito_update():
         if len(carrito) < 1:
-            btn_continuar.disabled = True
-            btn_continuar.bgcolor = "#cf7878"
+            btn_carrito.disabled = True
+            btn_carrito.bgcolor = "#d3d3d3"
         else:
-            btn_continuar.disabled = False
-            btn_continuar.bgcolor = "#a7201f"
+            btn_carrito.disabled = False
+            btn_carrito.bgcolor = "#a7201f"
+            btn_carrito.content.value = f"Ver carrito ({len(carrito)})"
     
     page.overlay.append(sheet_agregado)
     def agregar_al_carrito(id: int):
@@ -120,7 +121,7 @@ def dashboard(page: ft.Page):
                         scroll=ft.ScrollMode.AUTO,
                         expand=True
                     ),
-                    btn_continuar
+                    btn_carrito
                 ],
                 expand=True
             )

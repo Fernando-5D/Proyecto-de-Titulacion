@@ -12,6 +12,24 @@ def mis_pedidos(page: ft.Page):
         list(set([producto for pedido in pedidos for producto in json.loads(pedido["pedido"]).keys()])) # type: ignore
     )
     
+    pedidos_list = [
+        Pedido(
+            pedido["id"],
+            pedido["fecha"],
+            pedido["estado"],
+            [
+                (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
+                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+            ],
+            sum(
+                [
+                    next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
+                    for id_producto, cantidad in json.loads(pedido["pedido"]).items()
+                ]
+            )
+        ) for pedido in pedidos
+    ]
+    
     return ft.View(
         route="/mis_pedidos",
         controls=[
@@ -36,23 +54,17 @@ def mis_pedidos(page: ft.Page):
             ),
             ft.Divider(),
             ft.Column(
+                pedidos_list if pedidos_list else 
                 [
-                    Pedido(
-                        pedido["id"],
-                        pedido["fecha"],
-                        pedido["estado"],
-                        [
-                            (next(p["imagen"] for p in productos if p["id"] == int(id_producto)), cantidad) # type: ignore
-                            for id_producto, cantidad in json.loads(pedido["pedido"]).items()
-                        ],
-                        sum(
-                            [
-                                next(p["precio"] for p in productos if p["id"] == int(id_producto)) * cantidad # type: ignore
-                                for id_producto, cantidad in json.loads(pedido["pedido"]).items()
-                            ]
-                        )
-                    ) for pedido in pedidos # type: ignore
+                    ft.Text(
+                        "No has hecho ningun pedido, haz uno desde el catálogo!",
+                        size=16,
+                        text_align=ft.TextAlign.CENTER,
+                        weight=ft.FontWeight.W_500,
+                        margin=ft.Margin(top=10)
+                    )
                 ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 expand=True,
                 scroll=ft.ScrollMode.AUTO
             )
