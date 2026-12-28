@@ -36,10 +36,9 @@ def ver_carrito(page: ft.Page):
     def restar_producto(id: int):
         carrito[id] -= 1
         if carrito[id] < 1: del carrito[id]
-        
         page.session.store.set("carrito", carrito)
         
-        if not carrito: page.go("/ver_carrito")
+        if not carrito: page.go("/dashboard")
         else: actualizar_productos()
     
     page.overlay.append(alert_sheet)
@@ -67,7 +66,7 @@ def ver_carrito(page: ft.Page):
                         on_click=lambda _: page.go("/dashboard")
                     ),
                     ft.Text(
-                        "Confirmar pedido",
+                        "Mi carrito",
                         size=20,
                         weight=ft.FontWeight.W_600,
                         align=ft.Alignment.CENTER,

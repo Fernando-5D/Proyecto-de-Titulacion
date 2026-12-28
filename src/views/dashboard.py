@@ -25,13 +25,19 @@ def dashboard(page: ft.Page):
                     ft.Text(
                         "Agregado al carrito!",
                         size=20,
-                        color=ft.Colors.LIGHT_GREEN,
                         weight=ft.FontWeight.W_500,
+                        text_align=ft.TextAlign.CENTER
+                    ),
+                    ft.Text(
+                        "Toca fuera de este mensaje para descartarlo",
+                        size=13,
+                        color=ft.Colors.GREY_400,
                         text_align=ft.TextAlign.CENTER
                     )
                 ],
-                spacing=20,
+                spacing=5,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                margin=ft.Margin(top=5, bottom=5),
                 tight=True
             ), 
             width=300,
@@ -44,11 +50,11 @@ def dashboard(page: ft.Page):
     def carrito_update():
         if len(carrito) < 1:
             btn_carrito.disabled = True
-            btn_carrito.bgcolor = "#d3d3d3"
+            btn_carrito.bgcolor = "#d98f8f"
         else:
             btn_carrito.disabled = False
             btn_carrito.bgcolor = "#a7201f"
-            btn_carrito.content.value = f"Ver carrito ({len(carrito)})"
+            btn_carrito.content.value = f"Ver carrito ({sum(carrito.values())})"
     
     page.overlay.append(sheet_agregado)
     def agregar_al_carrito(id: int):
@@ -108,7 +114,7 @@ def dashboard(page: ft.Page):
                                 "Snacks",
                                 [p for p in productos if p["categoria"] == "Snacks"], # type: ignore
                                 lambda e: agregar_al_carrito(e.control.data),
-                                        "grid"
+                                "grid"
                             ),
                             Layout(
                                 "Bebidas",
