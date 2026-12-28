@@ -12,7 +12,7 @@ class Producto(ft.Card):
                                 ft.Column(
                                     [
                                         ft.Text(nombre, size=15, weight=ft.FontWeight.W_600),
-                                        ft.Text(f"${precio}", size=13, weight=ft.FontWeight.W_400, color=ft.Colors.GREY_400)
+                                        ft.Text(f"${precio}", size=15, weight=ft.FontWeight.W_400, color=ft.Colors.GREY)
                                     ],
                                     spacing=5,
                                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,

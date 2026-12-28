@@ -58,9 +58,11 @@ def dashboard(page: ft.Page):
     
     page.overlay.append(sheet_agregado)
     def agregar_al_carrito(id: int):
-        carrito[id] = carrito.get(id, 0) + 1
-        page.session.store.set("carrito", carrito)
-        carrito_update()
+        if carrito.get(id, 0) <= 9: 
+            carrito[id] = carrito.get(id, 0) + 1
+            page.session.store.set("carrito", carrito)
+            carrito_update()
+        else: sheet_agregado.content.content.controls[0].value = "No puedes agregar más de 10 productos"
         
         sheet_agregado.open = True
         page.update()
@@ -73,22 +75,10 @@ def dashboard(page: ft.Page):
             ft.AppBar(
                 title=ft.Text("Sabrosos", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
                 actions=[
-                    ft.PopupMenuButton(
-                        icon=ft.Icon(ft.Icons.MENU, color=ft.Colors.WHITE),
-                        tooltip="Menu",
-                        items=[
-                            ft.PopupMenuItem(
-                                "Ver mis pedidos" ,
-                                ft.Image(
-                                    "assets/icons/orders.svg",
-                                    color=ft.Colors.ON_SURFACE,
-                                    width=20
-                                ),
-                                on_click=lambda _: page.go("/mis_pedidos")
-                            ),
-                            ft.PopupMenuItem("Perfil", ft.Icons.PERSON, on_click=lambda _: page.go("/perfil")),
-                        ],
-                        margin=ft.Margin(right=10)
+                    ft.IconButton(
+                        ft.Icon(ft.Icons.ACCOUNT_CIRCLE, color=ft.Colors.WHITE),
+                        margin=ft.Margin(right=10),
+                        on_click=lambda _: page.go("/perfil")
                     )
                 ],
                 bgcolor="#a7201f",
