@@ -8,7 +8,7 @@ class ProductoModel:
     def get(self, campo: list[str] = [], id: list[int] = []):
         try:
             conn = self.db.get_connection()
-            cursor = conn.cursor(dictionary=True) # type: ignore
+            cursor = conn.cursor(dictionary=True)
             
             query = f"SELECT {', '.join(campo) if campo else '*'} FROM productos"
             if id: 
@@ -16,12 +16,12 @@ class ProductoModel:
                 cursor.execute(query, tuple(id))
             else: cursor.execute(query)
             
-            return cursor.fetchall() # type: ignore
+            return cursor.fetchall()
         
         except mysql.connector.Error as err:
-            print(f"Error en get (Producto): {err}")
+            print(f"Error en get (ProductoModel): {err}")
             return None
         
         finally:
             cursor.close()
-            conn.close() # type: ignore
+            conn.close()

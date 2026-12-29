@@ -115,7 +115,7 @@ def perfil(page: ft.Page):
                 expand=True
             ),
             ft.TextButton(
-                ft.Text("Cerrar sesion", size=20, color=ft.Colors.RED, weight=ft.FontWeight.W_600),
+                ft.Text("Cerrar sesion", size=20, color=ft.Colors.GREY, weight=ft.FontWeight.W_600),
                 style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10), padding=15),
                 width=300,
                 on_click=lambda _: cerrar_sesion()

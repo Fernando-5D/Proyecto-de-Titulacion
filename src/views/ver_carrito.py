@@ -1,14 +1,19 @@
 import flet as ft
 from controllers.ProductoCtrl import ProductoCtrl
 from controllers.PedidoCtrl import PedidoCtrl
-from views.components.producto_lista import Producto
+from views.components.producto_lista import Producto_Lista
 
 def ver_carrito(page: ft.Page):
     lista_productos = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True)
     precio_total = ft.Text(size=20, weight=ft.FontWeight.W_600)
     
     alert_sheet = ft.BottomSheet(
-        ft.Text(size=15, color=ft.Colors.ON_ERROR, text_align=ft.TextAlign.CENTER, margin=ft.Margin(bottom=25, top=15)),
+        ft.Text(
+            "Solo puedes tener 3 pedidos activos a la vez",
+            size=15,
+            text_align=ft.TextAlign.CENTER,
+            margin=ft.Margin(bottom=25, top=15)
+        ),
         bgcolor=ft.Colors.SURFACE,
         shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(20, 20, 0, 0))
     )
@@ -19,18 +24,17 @@ def ver_carrito(page: ft.Page):
         productos = ProductoCtrl().get_productos(id = list(carrito.keys()))
         
         lista_productos.controls = [
-            Producto(
+            Producto_Lista(
                 id=p["id"],
                 imagen=p["imagen"],
                 nombre=p["nombre"],
                 cantidad=carrito[p["id"]],
                 precio=p["precio"] * carrito[p["id"]],
                 onClick=lambda e: restar_producto(e.control.data)
-            ) for p in productos # type: ignore
+            ) for p in productos
         ]
         
-        precio_total.value = f"${sum([p["precio"] * carrito[p["id"]] for p in productos])}" # type: ignore
-        
+        precio_total.value = f"${sum([p["precio"] * carrito[p["id"]] for p in productos])}"
         page.update()
     
     def restar_producto(id: int):
@@ -44,13 +48,17 @@ def ver_carrito(page: ft.Page):
     page.overlay.append(alert_sheet)
     def ordenar():
         alert_sheet.open = False
-        is_valid, mensaje = PedidoCtrl().crear_pedido(page.session.store.get("user"), carrito) # type: ignore
         
-        alert_sheet.content.value = mensaje # type: ignore
-        if not is_valid: alert_sheet.open = True
+        pedidos = PedidoCtrl().get_pedidos(page.session.store.get("user"), ["En espera", "Preparando", "Terminado"])
+        if len(pedidos) > 2:
+            alert_sheet.open = True
+            page.update()
         else:
-            page.session.store.set("carrito", {})
-            page.go("/dashboard")
+            is_valid, _ = PedidoCtrl().crear_pedido(page.session.store.get("user"), carrito)
+            
+            if is_valid:
+                page.session.store.set("carrito", {})
+                page.go("/dashboard")
     
     actualizar_productos()
     

@@ -2,6 +2,8 @@ import flet as ft
 from controllers.UsuarioCtrl import UsuarioCtrl
 
 def registro(page: ft.Page):
+    usuario = UsuarioCtrl()
+    
     nombres = ft.TextField(label="Nombres")
     alert_nombres = ft.Row(
         [
@@ -50,35 +52,35 @@ def registro(page: ft.Page):
         alert_nombres.visible = alert_apellidos.visible = alert_email.visible = alert_passw.visible = False
         
         if not nombres.value:
-            alert_nombres.controls[1].value = "Este campo es obligatorio" # type: ignore
+            alert_nombres.controls[1].value = "Este campo es obligatorio"
             alert_nombres.visible = True
             
         if not email.value:
-            alert_email.controls[1].value = "Este campo es obligatorio" # type: ignore
+            alert_email.controls[1].value = "Este campo es obligatorio"
             alert_email.visible = True
         
         if not passw.value:
-            alert_passw.controls[1].value = "Este campo es obligatorio" # type: ignore
+            alert_passw.controls[1].value = "Este campo es obligatorio"
             alert_passw.visible = True
         
         if nombres.value and email.value and passw.value:
-            is_valid, mensaje = UsuarioCtrl().registrar(nombres.value, apellidos.value, email.value, passw.value) # type: ignore
+            is_valid, mensaje = usuario.registrar(nombres.value, apellidos.value, email.value, passw.value)
             
             if not is_valid:
                 if "nombre" in mensaje:
-                    alert_nombres.controls[1].value = mensaje # type: ignore
+                    alert_nombres.controls[1].value = mensaje
                     alert_nombres.visible = True
                     
                 elif "apellidos" in mensaje:
-                    alert_apellidos.controls[1].value = mensaje # type: ignore
+                    alert_apellidos.controls[1].value = mensaje
                     alert_apellidos.visible = True
                     
                 elif "correo" in mensaje:
-                    alert_email.controls[1].value = mensaje # type: ignore
+                    alert_email.controls[1].value = mensaje
                     alert_email.visible = True
                     
                 elif "contraseña" in mensaje:
-                    alert_passw.controls[1].value = mensaje # type: ignore
+                    alert_passw.controls[1].value = mensaje
                     alert_passw.visible = True
             
             else:

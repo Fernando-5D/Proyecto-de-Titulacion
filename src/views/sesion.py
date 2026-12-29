@@ -2,6 +2,8 @@ import flet as ft
 from controllers.UsuarioCtrl import UsuarioCtrl
 
 def sesion(page: ft.Page):
+    usuario = UsuarioCtrl()
+    
     email = ft.TextField(label="Correo Electronico", keyboard_type=ft.KeyboardType.EMAIL)
     alert_email = ft.Row(
         [
@@ -37,30 +39,26 @@ def sesion(page: ft.Page):
         alert_email.visible = alert_passw.visible = False
         
         if not email.value:
-            alert_email.controls[1].value = "Este campo es obligatorio" # type: ignore
+            alert_email.controls[1].value = "Este campo es obligatorio"
             alert_email.visible = True
         
         if not passw.value:
-            alert_passw.controls[1].value = "Este campo es obligatorio" # type: ignore
+            alert_passw.controls[1].value = "Este campo es obligatorio"
             alert_passw.visible = True
         
         if email.value and passw.value:
-            is_valid, mensaje = UsuarioCtrl().iniciar_sesion(email.value, passw.value) # type: ignore
+            is_valid, mensaje = usuario.iniciar_sesion(email.value, passw.value)
             if not is_valid:
                 if "correo" in mensaje:
-                    alert_email.controls[1].value = mensaje # type: ignore
+                    alert_email.controls[1].value = mensaje
                     alert_email.visible = True
                 elif "contraseña" in mensaje:
-                    alert_passw.controls[1].value = mensaje # type: ignore
+                    alert_passw.controls[1].value = mensaje
                     alert_passw.visible = True
                 else:
-                    alert_email.controls[1].value = alert_passw.controls[1].value = mensaje # type: ignore
+                    alert_email.controls[1].value = alert_passw.controls[1].value = mensaje
                     alert_email.visible = alert_passw.visible = True
             else:
-                btn_entrar.content = ft.ProgressRing(color=ft.Colors.WHITE, width=24, height=24, padding=2)
-                btn_entrar.bgcolor = "#cf7878"
-                page.update()
-                
                 page.session.store.set("user", email.value)
                 page.session.store.set("carrito", {})
                 page.go("/dashboard")

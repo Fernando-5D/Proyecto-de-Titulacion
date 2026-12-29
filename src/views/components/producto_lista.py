@@ -1,7 +1,7 @@
 import flet as ft
 from decimal import Decimal
 
-class Producto(ft.ListTile):
+class Producto_Lista(ft.ListTile):
     def __init__(self, id: int, imagen: str, nombre: str, cantidad: int, precio: Decimal, onClick: ft.ControlEventHandler[ft.IconButton]):
         super().__init__(
             leading=ft.Image(f"assets/images/{imagen}", border_radius=ft.BorderRadius.all(10)),

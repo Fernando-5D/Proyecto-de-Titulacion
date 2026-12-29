@@ -1,8 +1,10 @@
 import flet as ft
+from controllers.PedidoCtrl import PedidoCtrl
 from controllers.ProductoCtrl import ProductoCtrl
 from views.components.layout import Layout
 
 def dashboard(page: ft.Page):
+    pedidos = PedidoCtrl().get_pedidos(page.session.store.get("user"))
     productos = ProductoCtrl().get_productos()
     
     btn_carrito = ft.FilledButton(
@@ -88,6 +90,17 @@ def dashboard(page: ft.Page):
                 [
                     ft.Column(
                         [
+                            ft.Card(
+                                ft.Tabs(
+                                    ft.Column(
+                                        [
+                                            ft.TabBar(),
+                                            ft.TabBarView()
+                                        ]
+                                    )
+                                ),
+                                visible=bool(pedidos)
+                            ),
                             Layout(
                                 "Burritos",
                                 [p for p in productos if p["categoria"] == "Burritos"], # type: ignore

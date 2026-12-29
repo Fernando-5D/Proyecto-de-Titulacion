@@ -1,11 +1,48 @@
 import flet as ft
-from views.components.producto_tarjeta import Producto
 from typing import Literal
+from decimal import Decimal
 
 class Layout(ft.Column):
     def __init__(self, nombre: str, productos: list[dict], producto_onClick: ft.ControlEventHandler[ft.IconButton], layout: Literal["row", "grid"] = "row"):
+        class Producto_Tarjeta(ft.Card):
+            def __init__(self, id: int, nombre: str, imagen: str, precio: Decimal, onClick: ft.ControlEventHandler[ft.IconButton]):
+                super().__init__(
+                    ft.Container(
+                        ft.Column(
+                            [
+                                ft.Image(imagen, width=150, border_radius=ft.BorderRadius.all(10)),
+                                ft.Row(
+                                    [
+                                        ft.Column(
+                                            [
+                                                ft.Text(nombre, size=15, weight=ft.FontWeight.W_600),
+                                                ft.Text(f"${precio}", size=15, weight=ft.FontWeight.W_400, color=ft.Colors.GREY)
+                                            ],
+                                            spacing=5,
+                                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                            expand=True
+                                        ),
+                                        ft.IconButton(
+                                            ft.Icons.ADD,
+                                            ft.Colors.WHITE,
+                                            bgcolor="#a7201f",
+                                            data=id,
+                                            on_click=onClick
+                                        )
+                                    ],
+                                    expand=True
+                                )
+                            ]
+                        ),
+                        padding=10
+                    )
+                )
+                
+                self.width=180
+                self.height=275
+        
         productos_tarjetas = [
-            Producto(
+            Producto_Tarjeta(
                 p["id"],
                 p["nombre"],
                 f"assets/images/{p["imagen"]}",
