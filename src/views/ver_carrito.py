@@ -4,6 +4,8 @@ from controllers.PedidoCtrl import PedidoCtrl
 from views.components.producto_lista import Producto_Lista
 
 def ver_carrito(page: ft.Page):
+    carrito = page.session.store.get("carrito") or {}
+    
     lista_productos = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True)
     precio_total = ft.Text(size=20, weight=ft.FontWeight.W_600)
     
@@ -18,19 +20,18 @@ def ver_carrito(page: ft.Page):
         shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(20, 20, 0, 0))
     )
     
-    carrito = page.session.store.get("carrito") or {}
     def actualizar_productos():
         carrito = page.session.store.get("carrito") or {}
         productos = ProductoCtrl().get_productos(id = list(carrito.keys()))
         
         lista_productos.controls = [
             Producto_Lista(
-                id=p["id"],
-                imagen=p["imagen"],
-                nombre=p["nombre"],
-                cantidad=carrito[p["id"]],
-                precio=p["precio"] * carrito[p["id"]],
-                onClick=lambda e: restar_producto(e.control.data)
+                p["id"],
+                p["imagen"],
+                p["nombre"],
+                carrito[p["id"]],
+                p["precio"] * carrito[p["id"]],
+                lambda e: restar_producto(e.control.data)
             ) for p in productos
         ]
         
@@ -49,16 +50,17 @@ def ver_carrito(page: ft.Page):
     def ordenar():
         alert_sheet.open = False
         
-        pedidos = PedidoCtrl().get_pedidos(page.session.store.get("user"), ["En espera", "Preparando", "Terminado"])
+        pedidos = PedidoCtrl().get_pedidos(page.session.store.get("user"), ["en espera", "preparando", "listo para recoger"])
         if len(pedidos) > 2:
             alert_sheet.open = True
             page.update()
         else:
-            is_valid, _ = PedidoCtrl().crear_pedido(page.session.store.get("user"), carrito)
+            is_valid, mensaje = PedidoCtrl().crear_pedido(page.session.store.get("user"), carrito)
             
             if is_valid:
                 page.session.store.set("carrito", {})
                 page.go("/dashboard")
+            else: print(f"Error: {mensaje}")
     
     actualizar_productos()
     

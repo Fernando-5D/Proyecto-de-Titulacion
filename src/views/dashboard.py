@@ -2,63 +2,32 @@ import flet as ft
 from controllers.PedidoCtrl import PedidoCtrl
 from controllers.ProductoCtrl import ProductoCtrl
 from views.components.layout import Layout
+from views.components.producto_sheet import Producto_Sheet
 
 def dashboard(page: ft.Page):
-    pedidos = PedidoCtrl().get_pedidos(page.session.store.get("user"))
+    pedidos = PedidoCtrl().get_pedidos(page.session.store.get("user"), ["en espera", "preparando", "listo para recoger"])
     productos = ProductoCtrl().get_productos()
+    carrito = page.session.store.get("carrito") or {}
     
-    btn_carrito = ft.FilledButton(
+    carrito_btn = ft.FilledButton(
         ft.Text("Ver carrito", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
         bgcolor="#a7201f",
         width=300,
-        style=ft.ButtonStyle(
-            padding=15,
-            shape=ft.RoundedRectangleBorder(radius=10)
-        ),
+        style=ft.ButtonStyle(padding=15, shape=ft.RoundedRectangleBorder(radius=10)),
         align=ft.Alignment.BOTTOM_CENTER,
         expand=True,
         on_click=lambda _: page.go("/ver_carrito")
     )
     
-    sheet_agregado = ft.BottomSheet(
-        ft.Container(
-            ft.Column(
-                [
-                    ft.Text(
-                        "Agregado al carrito!",
-                        size=20,
-                        weight=ft.FontWeight.W_500,
-                        text_align=ft.TextAlign.CENTER
-                    ),
-                    ft.Text(
-                        "Toca fuera de este mensaje para descartarlo",
-                        size=13,
-                        color=ft.Colors.GREY_400,
-                        text_align=ft.TextAlign.CENTER
-                    )
-                ],
-                spacing=5,
-                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                margin=ft.Margin(top=5, bottom=5),
-                tight=True
-            ), 
-            width=300,
-            padding=15
-        ),
-        shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(15, 15, 0, 0))
-    )
-    
-    carrito = page.session.store.get("carrito") or {}
     def carrito_update():
         if len(carrito) < 1:
-            btn_carrito.disabled = True
-            btn_carrito.bgcolor = "#d98f8f"
+            carrito_btn.disabled = True
+            carrito_btn.bgcolor = "#d98f8f"
         else:
-            btn_carrito.disabled = False
-            btn_carrito.bgcolor = "#a7201f"
-            btn_carrito.content.value = f"Ver carrito ({sum(carrito.values())})"
+            carrito_btn.disabled = False
+            carrito_btn.bgcolor = "#a7201f"
+            carrito_btn.content.value = f"Ver carrito ({sum(carrito.values())})"
     
-    page.overlay.append(sheet_agregado)
     def agregar_al_carrito(id: int):
         if carrito.get(id, 0) <= 9: 
             carrito[id] = carrito.get(id, 0) + 1
@@ -94,8 +63,30 @@ def dashboard(page: ft.Page):
                                 ft.Tabs(
                                     ft.Column(
                                         [
-                                            ft.TabBar(),
-                                            ft.TabBarView()
+                                            ft.TabBar(
+                                                [
+                                                    ft.Tab(
+                                                        ft.Container(
+                                                            bgcolor=ft.Colors.GREEN,
+                                                            shape=ft.RoundedRectangleBorder(radius=10),
+                                                            height=40,
+                                                            expand=True
+                                                        ),
+                                                        expand=True
+                                                    ) for _ in pedidos
+                                                ]
+                                            ),
+                                            ft.TabBarView(
+                                                [
+                                                    ft.TabBarView(
+                                                        ft.Column(
+                                                            [
+                                                                
+                                                            ]
+                                                        ) for p in pedidos
+                                                    )
+                                                ]
+                                            )
                                         ]
                                     )
                                 ),
@@ -103,25 +94,25 @@ def dashboard(page: ft.Page):
                             ),
                             Layout(
                                 "Burritos",
-                                [p for p in productos if p["categoria"] == "Burritos"], # type: ignore
+                                [p for p in productos if p["categoria"] == "burritos"], # type: ignore
                                 lambda e: agregar_al_carrito(e.control.data),
                                 "row"
                             ),
                             Layout(
                                 "Hamburguesas",
-                                [p for p in productos if p["categoria"] == "Hamburguesas"], # type: ignore
+                                [p for p in productos if p["categoria"] == "hamburguesas"], # type: ignore
                                 lambda e: agregar_al_carrito(e.control.data),
                                 "row"
                             ),
                             Layout(
                                 "Snacks",
-                                [p for p in productos if p["categoria"] == "Snacks"], # type: ignore
+                                [p for p in productos if p["categoria"] == "snacks"], # type: ignore
                                 lambda e: agregar_al_carrito(e.control.data),
                                 "grid"
                             ),
                             Layout(
                                 "Bebidas",
-                                [p for p in productos if p["categoria"] == "Bebidas"], # type: ignore
+                                [p for p in productos if p["categoria"] == "bebidas"], # type: ignore
                                 lambda e: agregar_al_carrito(e.control.data),
                                 "grid"
                             )
@@ -130,7 +121,7 @@ def dashboard(page: ft.Page):
                         scroll=ft.ScrollMode.AUTO,
                         expand=True
                     ),
-                    btn_carrito
+                    carrito_btn
                 ],
                 expand=True
             )

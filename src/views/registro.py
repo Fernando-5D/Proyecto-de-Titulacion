@@ -15,7 +15,7 @@ def registro(page: ft.Page):
         visible=False
     )
     
-    apellidos = ft.TextField(label="Apellidos", margin=ft.Margin(top=10))
+    apellidos = ft.TextField(label="Apellidos (opcional)", margin=ft.Margin(top=10))
     alert_apellidos = ft.Row(
         [
             ft.Icon(ft.Icons.ERROR_OUTLINE, size=12, color=ft.Colors.ERROR, margin=ft.Margin(top=2)),
@@ -48,7 +48,7 @@ def registro(page: ft.Page):
         visible=False
     )
     
-    def registrateClick():
+    def registrarme_click():
         alert_nombres.visible = alert_apellidos.visible = alert_email.visible = alert_passw.visible = False
         
         if not nombres.value:
@@ -82,9 +82,8 @@ def registro(page: ft.Page):
                 elif "contraseña" in mensaje:
                     alert_passw.controls[1].value = mensaje
                     alert_passw.visible = True
-            
-            else:
-                page.go("/sesion")
+                else: print(f"Error: {mensaje}")
+            else: page.go("/sesion")
             
         page.update()
     
@@ -106,7 +105,7 @@ def registro(page: ft.Page):
                 width=300,
                 style=ft.ButtonStyle(padding=15, shape=ft.RoundedRectangleBorder(radius=10)),
                 margin=ft.Margin(top=28),
-                on_click=lambda _: registrateClick()
+                on_click=lambda _: registrarme_click()
             ),
             ft.TextButton(
                 ft.Text("Ya tengo una cuenta", size=16, weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE),

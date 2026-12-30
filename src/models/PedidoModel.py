@@ -7,7 +7,7 @@ class PedidoModel:
     def __init__(self, db: Database):
         self.db = db
     
-    def get(self, email_usuario: str = "", estado: list[Literal["Cancelado", "En espera", "Preparando", "Terminado", "Entregado"]] = []):
+    def get(self, email_usuario: str = "", estado: list[Literal["en espera", "preparando", "listo para recoger", "entregado", "cancelado"]] = []):
         try:
             conn = self.db.get_connection()
             cursor = conn.cursor(dictionary=True)
@@ -54,23 +54,6 @@ class PedidoModel:
         except mysql.connector.Error as err:
             print(f"Error en crear (PedidoModel): {err}")
             return False, "Hubo un error al registrar tu pedido"
-        
-        finally:
-            cursor.close()
-            conn.close()
-    
-    def cancelar(self, id: int):
-        try:
-            conn = self.db.get_connection()
-            cursor = conn.cursor(dictionary=True)
-            
-            cursor.execute("UPDATE pedidos SET estado = 'Cancelado' WHERE id = %s", (id,))
-            conn.commit()
-            return True, ""
-        
-        except mysql.connector.Error as err:
-            print(f"Error en cancelar (PedidoModel): {err}")
-            return False, "Hubo un error al intentar cancelar el pedido"
         
         finally:
             cursor.close()

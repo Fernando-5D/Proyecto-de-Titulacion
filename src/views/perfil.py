@@ -2,6 +2,10 @@ import flet as ft
 from controllers.UsuarioCtrl import UsuarioCtrl
 
 def perfil(page: ft.Page):
+    usuario = UsuarioCtrl()
+    user = usuario.get_usuario(page.session.store.get("user"), ["nombres", "apellidos"])
+    nombre_usuario = ("Usuario" if not user else f"{user['nombres']} {user['apellidos']}").title()
+        
     eliminar_btn = ft.FilledButton(
         ft.Text("Eliminar cuenta", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
         style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10), padding=15),
@@ -9,7 +13,7 @@ def perfil(page: ft.Page):
         width=300,
         margin=ft.Margin(top=10),
         align=ft.Alignment.BOTTOM_CENTER,
-        on_click=lambda _: abrir_shtEliminar()
+        on_click=lambda _: abrir_sheet_eliminar()
     )
     
     alert_eliminar = ft.Row(
@@ -39,7 +43,7 @@ def perfil(page: ft.Page):
                         bgcolor=ft.Colors.RED,
                         width=300,
                         margin=ft.Margin(bottom=10),
-                        on_click=lambda _: eliminar_cuenta() # type: ignore
+                        on_click=lambda _: eliminar_cuenta()
                     )
                 ],
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -53,7 +57,7 @@ def perfil(page: ft.Page):
     )
     
     page.overlay.append(sheet_eliminar)
-    def abrir_shtEliminar():
+    def abrir_sheet_eliminar():
         sheet_eliminar.open = True
         page.update()
     
@@ -64,17 +68,13 @@ def perfil(page: ft.Page):
     def eliminar_cuenta():
         alert_eliminar.visible = False
         
-        is_valid, mensaje = UsuarioCtrl().eliminar_cuenta(page.session.store.get("user")) # type: ignore
+        is_valid, mensaje = UsuarioCtrl().eliminar_cuenta(page.session.store.get("user"))
         if not is_valid:
-            alert_eliminar.controls[1].value = mensaje # type: ignore
+            alert_eliminar.controls[1].value = mensaje
             alert_eliminar.visible = True
-        else:
-            page.go("/sesion")
+        else: page.go("/sesion")
         
         page.update()
-    
-    user = UsuarioCtrl().get_usuario(page.session.store.get("user"), ["nombres", "apellidos"]) # type: ignore
-    nombre_usuario = ("Usuario" if not user else f"{user['nombres']} {user['apellidos']}").title()
     
     return ft.View(
         route="/perfil",

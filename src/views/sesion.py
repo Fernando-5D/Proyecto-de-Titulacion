@@ -32,10 +32,10 @@ def sesion(page: ft.Page):
         width=300,
         style=ft.ButtonStyle(padding=15, shape=ft.RoundedRectangleBorder(radius=10)),
         margin=ft.Margin(top=30),
-        on_click=lambda _: entrarClick()
+        on_click=lambda _: entrar_click()
     )
     
-    def entrarClick():
+    def entrar_click():
         alert_email.visible = alert_passw.visible = False
         
         if not email.value:
@@ -48,16 +48,16 @@ def sesion(page: ft.Page):
         
         if email.value and passw.value:
             is_valid, mensaje = usuario.iniciar_sesion(email.value, passw.value)
+            
             if not is_valid:
                 if "correo" in mensaje:
                     alert_email.controls[1].value = mensaje
                     alert_email.visible = True
+                    
                 elif "contraseña" in mensaje:
                     alert_passw.controls[1].value = mensaje
                     alert_passw.visible = True
-                else:
-                    alert_email.controls[1].value = alert_passw.controls[1].value = mensaje
-                    alert_email.visible = alert_passw.visible = True
+                else: print(f"Error: {mensaje}")
             else:
                 page.session.store.set("user", email.value)
                 page.session.store.set("carrito", {})

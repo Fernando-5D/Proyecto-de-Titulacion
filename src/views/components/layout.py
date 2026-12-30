@@ -3,7 +3,7 @@ from typing import Literal
 from decimal import Decimal
 
 class Layout(ft.Column):
-    def __init__(self, nombre: str, productos: list[dict], producto_onClick: ft.ControlEventHandler[ft.IconButton], layout: Literal["row", "grid"] = "row"):
+    def __init__(self, nombre: str, productos: list[dict], producto_on_click: ft.ControlEventHandler[ft.IconButton], layout: Literal["row", "grid"] = "row"):
         class Producto_Tarjeta(ft.Card):
             def __init__(self, id: int, nombre: str, imagen: str, precio: Decimal, onClick: ft.ControlEventHandler[ft.IconButton]):
                 super().__init__(
@@ -47,7 +47,7 @@ class Layout(ft.Column):
                 p["nombre"],
                 f"assets/images/{p["imagen"]}",
                 p["precio"],
-                producto_onClick
+                producto_on_click
             ) for p in productos
         ]
         
