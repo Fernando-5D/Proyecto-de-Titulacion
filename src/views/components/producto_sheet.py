@@ -10,15 +10,26 @@ class Producto_Sheet(ft.BottomSheet):
                         ft.Text(nombre, size=20, weight=ft.FontWeight.W_600),
                         ft.Text(descripcion, size=14, color=ft.Colors.GREY_600),
                         ft.Text(f"${precio:.2f}", size=18, weight=ft.FontWeight.W_500),
-                        ft.FilledButton(
-                            "Agregar al carrito",
-                            bgcolor="#a7201f",
-                            width=300,
-                            style=ft.ButtonStyle(
-                                padding=15,
-                                shape=ft.RoundedRectangleBorder(radius=10)
-                            ),
-                            on_click=lambda _: on_click_agregar()
+                        ft.Row(
+                            [
+                                ft.Row(
+                                    [
+                                        ft.IconButton(ft.Icons.ADD),
+                                        ft.Text("1"),
+                                        ft.IconButton(ft.Icons.REMOVE)
+                                    ]
+                                ),
+                                ft.FilledButton(
+                                    "Añadir",
+                                    bgcolor="#a7201f",
+                                    width=300,
+                                    style=ft.ButtonStyle(
+                                        padding=15,
+                                        shape=ft.RoundedRectangleBorder(radius=10)
+                                    ),
+                                    on_click=lambda _: on_click_agregar()
+                                )
+                            ]
                         )
                     ],
                     spacing=10,

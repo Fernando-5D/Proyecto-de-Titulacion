@@ -33,12 +33,10 @@ def dashboard(page: ft.Page):
             carrito[id] = carrito.get(id, 0) + 1
             page.session.store.set("carrito", carrito)
             carrito_update()
-        else: sheet_agregado.content.content.controls[0].value = "No puedes agregar más de 10 productos"
         
-        sheet_agregado.open = True
         page.update()
     
-    carrito_update()
+    carrito_update()        
     
     return ft.View(
         route="/dashboard",
@@ -81,9 +79,25 @@ def dashboard(page: ft.Page):
                                                     ft.TabBarView(
                                                         ft.Column(
                                                             [
-                                                                
+                                                                ft.Row(
+                                                                    [
+                                                                        ft.Text(pedido['estado']),
+                                                                        ft.Text(f"#{pedido['id']}")
+                                                                    ]
+                                                                ),
+                                                                ft.Row(
+                                                                    [
+                                                                        ft.Stack(
+                                                                            [
+                                                                                ft.Image(productos[producto.key]["imagen"], width=25),
+                                                                                ft.Text(f"x{producto.value}")
+                                                                            ],
+                                                                            alignment=ft.Alignment.BOTTOM_RIGHT
+                                                                        ) for producto in pedido["pedido"]                                                                    ],
+                                                                    scroll=ft.ScrollMode.AUTO
+                                                                )
                                                             ]
-                                                        ) for p in pedidos
+                                                        ) for pedido in pedidos
                                                     )
                                                 ]
                                             )
