@@ -9,6 +9,17 @@ def dashboard(page: ft.Page):
     productos = ProductoCtrl().get_productos()
     carrito = page.session.store.get("carrito") or {}
     
+    alert_sheet = ft.BottomSheet(
+        ft.Text(
+            "Solo puedes tener 10 unidades por carrito a la vez",
+            size=15,
+            text_align=ft.TextAlign.CENTER,
+            margin=ft.Margin(bottom=25, top=15)
+        ),
+        bgcolor=ft.Colors.SURFACE,
+        shape=ft.RoundedRectangleBorder(radius=ft.BorderRadius(20, 20, 0, 0))
+    )
+    
     carrito_btn = ft.FilledButton(
         ft.Text("Ver carrito", size=20, color=ft.Colors.WHITE, weight=ft.FontWeight.W_600),
         bgcolor="#a7201f",
@@ -28,11 +39,35 @@ def dashboard(page: ft.Page):
             carrito_btn.bgcolor = "#a7201f"
             carrito_btn.content.value = f"Ver carrito ({sum(carrito.values())})"
     
+    def sumar_producto(e):
+        return
+        
+    def restar_producto(e):
+        return
+        
     def agregar_al_carrito(id: int):
-        if carrito.get(id, 0) <= 9: 
-            carrito[id] = carrito.get(id, 0) + 1
-            page.session.store.set("carrito", carrito)
-            carrito_update()
+        carrito[id] = carrito.get(id, 0) + 1
+        page.session.store.set("carrito", carrito)
+        carrito_update()
+        page.update()
+    
+    def abrir_producto(id: int):
+        page.overlay.clear()
+        
+        if len(carrito) < 10:
+            producto_sheet = Producto_Sheet(
+                productos[id]["imagen"],
+                productos[id]["nombre"],
+                productos[id]["precio"],
+                lambda _: agregar_al_carrito(id),
+                productos[id]["descripcion"]
+            )
+                    
+            page.overlay.append(producto_sheet)
+            producto_sheet.open = True
+        else:
+            page.overlay.append(alert_sheet)
+            alert_sheet.open = True
         
         page.update()
     
