@@ -3,7 +3,7 @@ from typing import Literal
 from decimal import Decimal
 
 class Layout(ft.Column):
-    def __init__(self, nombre: str, productos: list[dict], producto_on_click: ft.ControlEventHandler[ft.IconButton], layout: Literal["row", "grid"] = "row"):
+    def __init__(self, nombre: str, productos: list[dict], producto_on_click: ft.ControlEventHandler[ft.IconButton]):
         class Producto_Tarjeta(ft.Card):
             def __init__(self, id: int, nombre: str, imagen: str, precio: Decimal, onClick: ft.ControlEventHandler[ft.IconButton]):
                 super().__init__(
@@ -15,7 +15,7 @@ class Layout(ft.Column):
                                     [
                                         ft.Column(
                                             [
-                                                ft.Text(nombre, size=15, weight=ft.FontWeight.W_600),
+                                                ft.Text(nombre.title(), size=15, weight=ft.FontWeight.W_600),
                                                 ft.Text(f"${precio}", size=15, weight=ft.FontWeight.W_400, color=ft.Colors.GREY)
                                             ],
                                             spacing=5,
@@ -41,7 +41,7 @@ class Layout(ft.Column):
                 self.width=180
                 self.height=275
         
-        productos_tarjetas = [
+        controls = [
             Producto_Tarjeta(
                 p["id"],
                 p["nombre"],
@@ -53,16 +53,16 @@ class Layout(ft.Column):
         
         super().__init__(
             [
-                ft.Text(nombre, size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
+                ft.Text(nombre.capitalize(), size=20, weight=ft.FontWeight.W_600, margin=ft.Margin(5)),
                 ft.GridView(
-                    productos_tarjetas, # type: ignore
+                    controls,
                     spacing=3,
                     run_spacing=3,
                     runs_count=2,
                     child_aspect_ratio=.65
-                ) if layout == "grid" else
+                ) if len(productos) % 2 == 0 else
                 ft.Row(
-                    productos_tarjetas, # type: ignore
+                    controls,
                     spacing=3,
                     scroll=ft.ScrollMode.AUTO
                 )

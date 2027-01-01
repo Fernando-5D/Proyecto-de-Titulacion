@@ -1,13 +1,66 @@
 import flet as ft
+from controllers.CategoriaCtrl import CategoriaCtrl
 from controllers.PedidoCtrl import PedidoCtrl
 from controllers.ProductoCtrl import ProductoCtrl
 from views.components.layout import Layout
 from views.components.producto_sheet import Producto_Sheet
 
 def dashboard(page: ft.Page):
-    pedidos = PedidoCtrl().get_pedidos(page.session.store.get("user"), ["en espera", "preparando", "listo para recoger"])
+    categorias = CategoriaCtrl().get_categorias()
+    pedidos = PedidoCtrl().get_pedidos(page.session.store.get("user"), ["en espera", "preparando", "listo para recoger"]) or {}
     productos = ProductoCtrl().get_productos()
     carrito = page.session.store.get("carrito") or {}
+    
+    pedidos_tab = ft.Card(
+        ft.Tabs(
+            ft.Column(
+                [
+                    ft.TabBar(
+                        [
+                            ft.Tab(
+                                ft.Container(
+                                    bgcolor=ft.Colors.GREEN,
+                                    shape=ft.RoundedRectangleBorder(radius=10),
+                                    height=40,
+                                    expand=True
+                                ),
+                                expand=True
+                            ) for _ in range(len(pedidos))
+                        ]
+                    ),
+                    ft.TabBarView(
+                        [
+                            ft.TabBarView(
+                                ft.Column(
+                                    [
+                                        ft.Row(
+                                            [
+                                                ft.Text(pedido['estado']),
+                                                ft.Text(f"#{pedido['id']}")
+                                            ]
+                                        ),
+                                        ft.Row(
+                                            [
+                                                ft.Stack(
+                                                    [
+                                                        ft.Image(productos[producto.key]["imagen"], width=25),
+                                                        ft.Text(f"x{producto.value}")
+                                                    ],
+                                                    alignment=ft.Alignment.BOTTOM_RIGHT
+                                                ) for producto in pedido["pedido"]                                                                    ],
+                                            scroll=ft.ScrollMode.AUTO
+                                        )
+                                    ]
+                                ) for pedido in pedidos
+                            )
+                        ]
+                    )
+                ]
+            ),
+            length=len(pedidos)
+        ) if bool(pedidos) else None,
+        visible=bool(pedidos)
+    )
     
     alert_sheet = ft.BottomSheet(
         ft.Text(
@@ -45,8 +98,8 @@ def dashboard(page: ft.Page):
     def restar_producto(e):
         return
         
-    def agregar_al_carrito(id: int):
-        carrito[id] = carrito.get(id, 0) + 1
+    def agregar_al_carrito(id: int, cantidad: int):
+        carrito[id] = carrito.get(id, 0) + cantidad
         page.session.store.set("carrito", carrito)
         carrito_update()
         page.update()
@@ -56,11 +109,14 @@ def dashboard(page: ft.Page):
         
         if len(carrito) < 10:
             producto_sheet = Producto_Sheet(
-                productos[id]["imagen"],
-                productos[id]["nombre"],
-                productos[id]["precio"],
-                lambda _: agregar_al_carrito(id),
-                productos[id]["descripcion"]
+                id,
+                productos[id - 1]["imagen"],
+                productos[id - 1]["nombre"],
+                productos[id - 1]["precio"],
+                lambda e: sumar_producto(e),
+                lambda e: restar_producto(e),
+                lambda _: agregar_al_carrito(id, producto_sheet.cantidad),
+                productos[id - 1]["descripcion"]
             )
                     
             page.overlay.append(producto_sheet)
@@ -92,78 +148,16 @@ def dashboard(page: ft.Page):
                 [
                     ft.Column(
                         [
-                            ft.Card(
-                                ft.Tabs(
-                                    ft.Column(
-                                        [
-                                            ft.TabBar(
-                                                [
-                                                    ft.Tab(
-                                                        ft.Container(
-                                                            bgcolor=ft.Colors.GREEN,
-                                                            shape=ft.RoundedRectangleBorder(radius=10),
-                                                            height=40,
-                                                            expand=True
-                                                        ),
-                                                        expand=True
-                                                    ) for _ in pedidos
-                                                ]
-                                            ),
-                                            ft.TabBarView(
-                                                [
-                                                    ft.TabBarView(
-                                                        ft.Column(
-                                                            [
-                                                                ft.Row(
-                                                                    [
-                                                                        ft.Text(pedido['estado']),
-                                                                        ft.Text(f"#{pedido['id']}")
-                                                                    ]
-                                                                ),
-                                                                ft.Row(
-                                                                    [
-                                                                        ft.Stack(
-                                                                            [
-                                                                                ft.Image(productos[producto.key]["imagen"], width=25),
-                                                                                ft.Text(f"x{producto.value}")
-                                                                            ],
-                                                                            alignment=ft.Alignment.BOTTOM_RIGHT
-                                                                        ) for producto in pedido["pedido"]                                                                    ],
-                                                                    scroll=ft.ScrollMode.AUTO
-                                                                )
-                                                            ]
-                                                        ) for pedido in pedidos
-                                                    )
-                                                ]
-                                            )
-                                        ]
-                                    )
-                                ),
-                                visible=bool(pedidos)
-                            ),
-                            Layout(
-                                "Burritos",
-                                [p for p in productos if p["categoria"] == "burritos"], # type: ignore
-                                lambda e: agregar_al_carrito(e.control.data),
-                                "row"
-                            ),
-                            Layout(
-                                "Hamburguesas",
-                                [p for p in productos if p["categoria"] == "hamburguesas"], # type: ignore
-                                lambda e: agregar_al_carrito(e.control.data),
-                                "row"
-                            ),
-                            Layout(
-                                "Snacks",
-                                [p for p in productos if p["categoria"] == "snacks"], # type: ignore
-                                lambda e: agregar_al_carrito(e.control.data),
-                                "grid"
-                            ),
-                            Layout(
-                                "Bebidas",
-                                [p for p in productos if p["categoria"] == "bebidas"], # type: ignore
-                                lambda e: agregar_al_carrito(e.control.data),
-                                "grid"
+                            pedidos_tab,
+                            ft.Column(
+                                [
+                                    Layout(
+                                        c["nombre"],
+                                        [p for p in productos if p["categoria"] == c["id"]],
+                                        lambda e: abrir_producto(e.control.data)
+                                    ) for c in categorias
+                                ],
+                                expand=True
                             )
                         ],
                         margin=ft.Margin(bottom=50),

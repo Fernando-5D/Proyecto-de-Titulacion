@@ -4,10 +4,9 @@ from controllers.PedidoCtrl import PedidoCtrl
 from views.components.producto_lista import Producto_Lista
 
 def ver_carrito(page: ft.Page):
-    carrito = page.session.store.get("carrito") or {}
-    
     lista_productos = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True)
     precio_total = ft.Text(size=20, weight=ft.FontWeight.W_600)
+    carrito = page.session.store.get("carrito") or {}
     
     alert_sheet = ft.BottomSheet(
         ft.Text(

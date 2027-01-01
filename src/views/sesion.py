@@ -2,8 +2,6 @@ import flet as ft
 from controllers.UsuarioCtrl import UsuarioCtrl
 
 def sesion(page: ft.Page):
-    usuario = UsuarioCtrl()
-    
     email = ft.TextField(label="Correo Electronico", keyboard_type=ft.KeyboardType.EMAIL)
     alert_email = ft.Row(
         [
@@ -47,7 +45,7 @@ def sesion(page: ft.Page):
             alert_passw.visible = True
         
         if email.value and passw.value:
-            is_valid, mensaje = usuario.iniciar_sesion(email.value, passw.value)
+            is_valid, mensaje = UsuarioCtrl().iniciar_sesion(email.value, passw.value)
             
             if not is_valid:
                 if "correo" in mensaje:

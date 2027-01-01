@@ -2,8 +2,7 @@ import flet as ft
 from controllers.UsuarioCtrl import UsuarioCtrl
 
 def perfil(page: ft.Page):
-    usuario = UsuarioCtrl()
-    user = usuario.get_usuario(page.session.store.get("user"), ["nombres", "apellidos"])
+    user = UsuarioCtrl().get_usuario(page.session.store.get("user"), ["nombres", "apellidos"])
     nombre_usuario = ("Usuario" if not user else f"{user['nombres']} {user['apellidos']}").title()
         
     eliminar_btn = ft.FilledButton(
